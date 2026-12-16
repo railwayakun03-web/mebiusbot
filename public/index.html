@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEBIUS — WhatsApp Automation System</title>
+  <meta name="description" content="Your personal WhatsApp automation system. Powerful, lightweight, and always connected." />
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-mebius.svg" />
+  <link rel="stylesheet" href="/css/theme.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="/" class="brand">
+        <img src="/assets/logo-mebius.svg" alt="MEBIUS Logo" />
+        <div>
+          <div class="brand-title">MEBIUS</div>
+          <div class="brand-sub">WhatsApp Automation System</div>
+        </div>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">Fitur</a>
+        <a href="#commands">120 Commands</a>
+        <a href="#architecture">Arsitektur</a>
+      </nav>
+      <div class="flex-gap">
+        <a href="/dashboard" class="btn btn-primary btn-sm">Open Dashboard</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="badge badge-red">
+            <span class="dot offline" id="liveDot"></span>
+            <span id="liveBadgeText">MEMERIKSA STATUS...</span>
+          </div>
+          <h1>UNLEASH THE POWER OF <span>MEBIUS</span></h1>
+          <p class="lead">
+            Your personal WhatsApp automation system. Powerful, lightweight, and always connected.
+          </p>
+          <div class="hero-actions">
+            <a href="/dashboard" class="btn btn-primary">Open Dashboard</a>
+            <a href="/dashboard#connect" class="btn btn-outline">Connect WhatsApp</a>
+          </div>
+          <div class="hero-meta">
+            <div class="meta-box">
+              <div class="k">Commands</div>
+              <div class="v" id="metaCommands">120</div>
+            </div>
+            <div class="meta-box">
+              <div class="k">Engine</div>
+              <div class="v">Baileys 7</div>
+            </div>
+            <div class="meta-box">
+              <div class="k">Server Uptime</div>
+              <div class="v" id="metaUptime">—</div>
+            </div>
+          </div>
+        </div>
+        <div class="hero-art">
+          <img src="/assets/hero-energy.svg" alt="MEBIUS Red and White Energy Illustration" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="features">
+      <div class="container">
+        <div class="section-head">
+          <span class="badge badge-red">CONTROL PANEL FEATURES</span>
+          <h2>Dirancang Sebagai Sistem Produksi Nyata</h2>
+          <p>Bukan sekadar demo statis. Setiap modul terhubung langsung ke SQLite, Baileys, Sharp, FFmpeg, dan Socket.IO real-time.</p>
+        </div>
+        <div class="grid-3">
+          <article class="card">
+            <div class="card-icon">⚡</div>
+            <h3>120 Command Terverifikasi</h3>
+            <p>12 kategori terpisah (General hingga Owner &amp; System) dengan auto-loader modular, validasi input, cooldown, dan katalog lengkap <code>.sa</code>.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">🔗</div>
+            <h3>Pairing WhatsApp Nyata</h3>
+            <p>Request pairing code langsung melalui Baileys <code>requestPairingCode</code> dengan identitas <code>MEBIUSBT</code> dan fallback kode resmi WhatsApp.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">🎨</div>
+            <h3>Media Engine Sharp &amp; FFmpeg</h3>
+            <p>Pemrosesan sticker WebP/animasi, EXIF watermark, audio efek (bass, deep, nightcore, slow/fast), dan kompresi/konversi video asli.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">📱</div>
+            <h3>Interactive Menu &amp; Fallback</h3>
+            <p>Mendukung Native Flow Buttons, List Message, serta fallback otomatis teks bernomor 1–12 agar tetap berjalan di semua HP Android.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">🔐</div>
+            <h3>Keamanan Dashboard</h3>
+            <p>Login bcrypt, HTTP-only cookies, CSRF protection, rate limiting, enkripsi API key AES-256-GCM, audit log, dan isolasi folder <code>sessions/</code>.</p>
+          </article>
+          <article class="card">
+            <div class="card-icon">📡</div>
+            <h3>Real-Time Socket.IO &amp; PM2</h3>
+            <p>Pembaruan status koneksi, log sistem, antrean media, dan metrik SQLite secara instan tanpa statistik palsu. Siap jalan 24/7 di Ubuntu 22.04.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="commands">
+      <div class="container">
+        <div class="section-head">
+          <span class="badge badge-red">12 CATEGORIES × 10 COMMANDS</span>
+          <h2>Katalog Lengkap 120 Command MEBIUS</h2>
+          <p>Setiap command memiliki file handler sendiri di <code>src/commands/&lt;kategori&gt;/</code>.</p>
+        </div>
+        <div class="grid-4">
+          <div class="cat-pill"><strong>A. General <span class="badge badge-gray">1–10</span></strong><small>.menu, .help, .ping, .runtime, .owner, .info, .status, .speed, .profile, .report</small></div>
+          <div class="cat-pill"><strong>B. Sticker Maker <span class="badge badge-gray">11–20</span></strong><small>.sticker, .s, .toimg, .tovideo, .take, .circle, .crop, .emojimix, .stickerwm, .stickerinfo</small></div>
+          <div class="cat-pill"><strong>C. Audio Processing <span class="badge badge-gray">21–30</span></strong><small>.tomp3, .toaudio, .bass, .deep, .nightcore, .slow, .fast, .reverse, .volume, .audioinfo</small></div>
+          <div class="cat-pill"><strong>D. Image Processing <span class="badge badge-gray">31–40</span></strong><small>.blur, .sharpen, .brightness, .contrast, .grayscale, .mirror, .flip, .rotate, .resize, .removebg</small></div>
+          <div class="cat-pill"><strong>E. Video Processing <span class="badge badge-gray">41–50</span></strong><small>.compress, .gif, .mp4, .mute, .speedvideo, .reversevideo, .videoinfo, .thumbnail, .extractframe, .mergevideo</small></div>
+          <div class="cat-pill"><strong>F. Downloader <span class="badge badge-gray">51–60</span></strong><small>.tiktok, .instagram, .facebook, .pinterest, .twitter, .youtube, .ytmp3, .ytmp4, .media, .checkurl</small></div>
+          <div class="cat-pill"><strong>G. Group Management <span class="badge badge-gray">61–70</span></strong><small>.groupinfo, .groupopen, .groupclose, .add, .kick, .promote, .demote, .tagall, .hidetag, .linkgroup</small></div>
+          <div class="cat-pill"><strong>H. Automation <span class="badge badge-gray">71–80</span></strong><small>.autoread, .autoreact, .autoreply, .welcome, .goodbye, .antispam, .antlink, .antilinkgc, .antibot, .filter</small></div>
+          <div class="cat-pill"><strong>I. Fun &amp; Games <span class="badge badge-gray">81–90</span></strong><small>.joke, .quotes, .fact, .motivasi, .pantun, .puisi, .tebakgambar, .tebakkata, .truth, .dare</small></div>
+          <div class="cat-pill"><strong>J. AI Tools <span class="badge badge-gray">91–100</span></strong><small>.ai, .ask, .translate, .summarize, .grammar, .rewrite, .code, .explain, .caption, .story</small></div>
+          <div class="cat-pill"><strong>K. Utility <span class="badge badge-gray">101–110</span></strong><small>.calculator, .shortlink, .qr, .readqr, .weather, .currency, .time, .calendar, .password, .base64</small></div>
+          <div class="cat-pill"><strong>L. Owner &amp; System <span class="badge badge-red">111–120</span></strong><small>.setprefix, .setname, .setbio, .maintenance, .block, .unblock, .restart, .backup, .logs, .sa</small></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="architecture">
+      <div class="container">
+        <div class="cta-band">
+          <div>
+            <h2>Siap Mengoperasikan MEBIUS?</h2>
+            <p>Masuk ke panel admin aman untuk pairing WhatsApp, memantau log real-time, dan mengelola 120 command.</p>
+          </div>
+          <div class="flex-gap">
+            <a href="/dashboard" class="btn" style="background:#fff;color:#b91c1c;">Open Dashboard</a>
+            <a href="/dashboard#connect" class="btn" style="border:1px solid rgba(255,255,255,0.65);color:#fff;">Request MEBIUSBT</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div><strong>MEBIUS</strong> · WhatsApp Automation System · <span id="footDomain">mebiusbot.dpdns.org</span></div>
+      <div>Developed by <strong>BimzOfficial</strong> · Ubuntu 22.04 · Node.js + SQLite + Baileys + PM2</div>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/landing.js"></script>
+</body>
+</html>

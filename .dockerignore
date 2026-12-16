@@ -1,0 +1,16 @@
+node_modules/
+.git/
+.gitignore
+.env
+.env.*
+!.env.example
+sessions/
+data/
+backups/
+temp/
+logs/
+tests/
+*.log
+*.zip
+.DS_Store
+Thumbs.db

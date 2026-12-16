@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 520" fill="none">
+  <defs>
+    <linearGradient id="gArc1" x1="80" y1="60" x2="600" y2="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DC2626" stop-opacity="0.95"/>
+      <stop offset="55%" stop-color="#EF4444" stop-opacity="0.72"/>
+      <stop offset="100%" stop-color="#FCA5A5" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="gArc2" x1="560" y1="90" x2="120" y2="440" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#B91C1C" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#FEE2E2" stop-opacity="0.18"/>
+    </linearGradient>
+    <radialGradient id="gCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="45%" stop-color="#FEE2E2"/>
+      <stop offset="100%" stop-color="#EF4444" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gDiamond" x1="340" y1="150" x2="340" y2="370" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#DC2626"/>
+      <stop offset="100%" stop-color="#991B1B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Subtle background rings -->
+  <circle cx="340" cy="260" r="220" fill="url(#gCore)" opacity="0.75"/>
+  <circle cx="340" cy="260" r="196" stroke="#FECACA" stroke-width="1.5" stroke-dasharray="6 10"/>
+  <circle cx="340" cy="260" r="142" stroke="#FCA5A5" stroke-width="1.5" opacity="0.7"/>
+
+  <!-- Abstract energy infinity ribbon (Mebius loop inspiration) -->
+  <path d="M110 260C110 175 190 120 265 170C315 203 365 317 415 350C490 400 570 345 570 260C570 175 490 120 415 170C365 203 315 317 265 350C190 400 110 345 110 260Z"
+        stroke="url(#gArc1)" stroke-width="26" stroke-linecap="round"/>
+  <path d="M135 260C135 192 200 148 265 190C315 222 365 298 415 330C480 372 545 328 545 260C545 192 480 148 415 190C365 222 315 298 265 330C200 372 135 328 135 260Z"
+        stroke="#FFFFFF" stroke-width="10" opacity="0.92"/>
+
+  <!-- Clean orbital energy lines -->
+  <path d="M84 328C190 220 490 210 596 192" stroke="url(#gArc2)" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
+  <path d="M96 184C230 296 450 326 588 344" stroke="#DC2626" stroke-width="2" stroke-linecap="round" opacity="0.28"/>
+
+  <!-- Center Mebius Crystal / Core -->
+  <polygon points="340,162 406,260 340,358 274,260" fill="#FFFFFF" stroke="#FCA5A5" stroke-width="3"/>
+  <polygon points="340,186 386,260 340,334 294,260" fill="url(#gDiamond)"/>
+  <polygon points="340,214 366,260 340,306 314,260" fill="#FFFFFF"/>
+  <circle cx="340" cy="260" r="10" fill="#DC2626"/>
+
+  <!-- Floating accent nodes -->
+  <circle cx="176" cy="148" r="8" fill="#DC2626"/>
+  <circle cx="176" cy="148" r="15" stroke="#FCA5A5" stroke-width="2"/>
+  <circle cx="510" cy="368" r="9" fill="#EF4444"/>
+  <circle cx="510" cy="368" r="18" stroke="#FECACA" stroke-width="2"/>
+  <circle cx="518" cy="154" r="5" fill="#B91C1C" opacity="0.8"/>
+  <circle cx="164" cy="370" r="6" fill="#EF4444" opacity="0.7"/>
+</svg>

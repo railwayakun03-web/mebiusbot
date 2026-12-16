@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+
+# Environment & Secrets (CRITICAL: NEVER COMMIT)
+.env
+.env.*
+!.env.example
+data/.encryption.key
+data/.backup.key
+data/.bootstrap-admin.txt
+
+# WhatsApp Session Credentials (CRITICAL: NEVER COMMIT)
+sessions/
+*.auth.json
+
+# Runtime Data & Logs
+data/*.db
+data/*.db-wal
+data/*.db-shm
+backups/
+temp/
+logs/
+*.log
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

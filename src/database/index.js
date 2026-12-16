@@ -1,0 +1,357 @@
+import Database from 'better-sqlite3';
+import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+import { config, ensureDirectories } from '../config.js';
+import { logger } from '../utils/logger.js';
+
+ensureDirectories();
+
+let dbInstance = null;
+
+export const SCHEMA_SQL = `
+CREATE TABLE IF NOT EXISTS admin_users (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  username TEXT NOT NULL UNIQUE,
+  password_hash TEXT NOT NULL,
+  role TEXT NOT NULL DEFAULT 'admin',
+  must_change_password INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  last_login_at TEXT
+);
+
+CREATE TABLE IF NOT EXISTS admin_sessions (
+  token_hash TEXT PRIMARY KEY,
+  user_id INTEGER NOT NULL,
+  csrf_token TEXT NOT NULL,
+  ip_address TEXT,
+  user_agent TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  expires_at TEXT NOT NULL,
+  FOREIGN KEY (user_id) REFERENCES admin_users(id) ON DELETE CASCADE
+);
+
+CREATE TABLE IF NOT EXISTS bot_settings (
+  key TEXT PRIMARY KEY,
+  value TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_by TEXT DEFAULT 'system'
+);
+
+CREATE TABLE IF NOT EXISTS bot_sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  session_name TEXT NOT NULL UNIQUE,
+  status TEXT NOT NULL DEFAULT 'disconnected',
+  phone_number TEXT,
+  jid TEXT,
+  push_name TEXT,
+  browser_identity TEXT,
+  pairing_label TEXT,
+  last_connected_at TEXT,
+  last_disconnected_at TEXT,
+  disconnect_reason TEXT,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS command_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  command TEXT NOT NULL,
+  category TEXT,
+  sender_jid TEXT,
+  sender_name TEXT,
+  chat_jid TEXT,
+  is_group INTEGER NOT NULL DEFAULT 0,
+  args_preview TEXT,
+  status TEXT NOT NULL,
+  duration_ms INTEGER NOT NULL DEFAULT 0,
+  error_message TEXT,
+  source TEXT NOT NULL DEFAULT 'whatsapp',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS message_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  message_id TEXT,
+  chat_jid TEXT,
+  sender_jid TEXT,
+  sender_name TEXT,
+  is_group INTEGER NOT NULL DEFAULT 0,
+  message_type TEXT,
+  content_preview TEXT,
+  has_media INTEGER NOT NULL DEFAULT 0,
+  is_from_me INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS user_data (
+  jid TEXT PRIMARY KEY,
+  phone TEXT,
+  name TEXT,
+  role TEXT NOT NULL DEFAULT 'user',
+  commands_used INTEGER NOT NULL DEFAULT 0,
+  warnings INTEGER NOT NULL DEFAULT 0,
+  score INTEGER NOT NULL DEFAULT 0,
+  game_wins INTEGER NOT NULL DEFAULT 0,
+  is_blocked INTEGER NOT NULL DEFAULT 0,
+  first_seen_at TEXT NOT NULL DEFAULT (datetime('now')),
+  last_seen_at TEXT NOT NULL DEFAULT (datetime('now')),
+  metadata_json TEXT DEFAULT '{}'
+);
+
+CREATE TABLE IF NOT EXISTS group_data (
+  jid TEXT PRIMARY KEY,
+  name TEXT,
+  welcome_enabled INTEGER NOT NULL DEFAULT 0,
+  welcome_message TEXT DEFAULT 'Selamat datang {user} di *{group}*! Semoga betah ya. Total anggota: {count}',
+  goodbye_enabled INTEGER NOT NULL DEFAULT 0,
+  goodbye_message TEXT DEFAULT 'Sampai jumpa {user} dari *{group}*. Semoga sukses selalu!',
+  antispam_enabled INTEGER NOT NULL DEFAULT 0,
+  antispam_limit INTEGER NOT NULL DEFAULT 6,
+  antispam_window_sec INTEGER NOT NULL DEFAULT 10,
+  antispam_action TEXT NOT NULL DEFAULT 'warn',
+  antlink_enabled INTEGER NOT NULL DEFAULT 0,
+  antlink_action TEXT NOT NULL DEFAULT 'delete',
+  antilinkgc_enabled INTEGER NOT NULL DEFAULT 0,
+  antilinkgc_action TEXT NOT NULL DEFAULT 'delete',
+  antibot_enabled INTEGER NOT NULL DEFAULT 0,
+  antibot_action TEXT NOT NULL DEFAULT 'warn',
+  filter_enabled INTEGER NOT NULL DEFAULT 0,
+  filter_action TEXT NOT NULL DEFAULT 'delete',
+  filter_words_json TEXT NOT NULL DEFAULT '[]',
+  autoread_override TEXT,
+  autoreact_override TEXT,
+  autoreact_emoji TEXT DEFAULT '⚡',
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS auto_replies (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  keyword TEXT NOT NULL,
+  match_type TEXT NOT NULL DEFAULT 'contains',
+  response TEXT NOT NULL,
+  scope TEXT NOT NULL DEFAULT 'all',
+  chat_jid TEXT,
+  enabled INTEGER NOT NULL DEFAULT 1,
+  hit_count INTEGER NOT NULL DEFAULT 0,
+  created_by TEXT DEFAULT 'owner',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS blocked_users (
+  jid TEXT PRIMARY KEY,
+  phone TEXT,
+  reason TEXT,
+  blocked_by TEXT DEFAULT 'owner',
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS api_providers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  service_type TEXT NOT NULL,
+  provider_name TEXT NOT NULL UNIQUE,
+  display_name TEXT NOT NULL,
+  endpoint_url TEXT DEFAULT '',
+  model TEXT DEFAULT '',
+  api_key_encrypted TEXT DEFAULT '',
+  enabled INTEGER NOT NULL DEFAULT 0,
+  last_status TEXT DEFAULT 'not_configured',
+  last_checked_at TEXT,
+  config_json TEXT DEFAULT '{}',
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS bot_statistics (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  stat_date TEXT NOT NULL UNIQUE,
+  messages_received INTEGER NOT NULL DEFAULT 0,
+  messages_sent INTEGER NOT NULL DEFAULT 0,
+  commands_total INTEGER NOT NULL DEFAULT 0,
+  commands_success INTEGER NOT NULL DEFAULT 0,
+  commands_failed INTEGER NOT NULL DEFAULT 0,
+  media_processed INTEGER NOT NULL DEFAULT 0,
+  stickers_created INTEGER NOT NULL DEFAULT 0,
+  audio_processed INTEGER NOT NULL DEFAULT 0,
+  video_processed INTEGER NOT NULL DEFAULT 0,
+  images_processed INTEGER NOT NULL DEFAULT 0,
+  errors_count INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS system_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  level TEXT NOT NULL DEFAULT 'info',
+  category TEXT NOT NULL DEFAULT 'system',
+  event TEXT NOT NULL,
+  message TEXT NOT NULL,
+  actor TEXT DEFAULT 'system',
+  ip_address TEXT,
+  meta_json TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_command_logs_created ON command_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_command_logs_cmd ON command_logs(command);
+CREATE INDEX IF NOT EXISTS idx_message_logs_created ON message_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_system_logs_created ON system_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_system_logs_cat ON system_logs(category);
+`;
+
+const DEFAULT_SETTINGS = [
+  ['bot_name', config.botName],
+  ['prefix', config.defaultPrefix],
+  ['owner_number', config.ownerNumber],
+  ['owner_name', config.ownerName],
+  ['bot_bio', 'MEBIUS WhatsApp Automation System • Powered by BimzOfficial'],
+  ['maintenance_mode', 'false'],
+  ['maintenance_reason', 'Sistem sedang dalam pemeliharaan terjadwal.'],
+  ['autoread_global', 'false'],
+  ['autoreact_global', 'false'],
+  ['autoreact_emoji', '⚡'],
+  ['interactive_mode', 'auto'], // auto | native | list | text
+  ['sticker_packname', 'MEBIUS Bot'],
+  ['sticker_author', 'BimzOfficial'],
+  ['pairing_label', config.pairingLabel],
+  ['timezone', config.timezone],
+  ['command_cooldown_ms', String(config.commandCooldownMs)],
+  ['allow_group_commands', 'true'],
+  ['allow_private_commands', 'true'],
+];
+
+const DEFAULT_PROVIDERS = [
+  ['ai', 'openai', 'OpenAI (GPT)', 'https://api.openai.com/v1', 'gpt-4o-mini', Boolean(config.providers.openaiApiKey)],
+  ['ai', 'gemini', 'Google Gemini', 'https://generativelanguage.googleapis.com/v1beta', 'gemini-2.0-flash', Boolean(config.providers.geminiApiKey)],
+  ['ai', 'groq', 'Groq Cloud', 'https://api.groq.com/openai/v1', 'llama-3.3-70b-versatile', Boolean(config.providers.groqApiKey)],
+  ['ai', 'openrouter', 'OpenRouter', 'https://openrouter.ai/api/v1', 'openai/gpt-4o-mini', Boolean(config.providers.openrouterApiKey)],
+  ['ai', 'ollama', 'Ollama (Self-Hosted)', config.providers.ollamaBaseUrl || 'http://127.0.0.1:11434', 'llama3.2', Boolean(config.providers.ollamaBaseUrl)],
+  ['ai', 'custom_ai', 'Custom OpenAI-Compatible', config.providers.customAiBaseUrl || '', config.providers.aiModel || '', Boolean(config.providers.customAiBaseUrl)],
+  ['image', 'removebg', 'Remove.bg / Rembg API', config.providers.removebgEndpoint || 'https://api.remove.bg/v1.0/removebg', '', Boolean(config.providers.removebgApiKey || config.providers.removebgEndpoint)],
+  ['downloader', 'tikwm', 'TikWM Public API (TikTok)', config.providers.tikwmApiUrl, '', true],
+  ['downloader', 'fxtwitter', 'FxTwitter Public API (X)', config.providers.fxtwitterApiUrl, '', true],
+  ['downloader', 'cobalt', 'Cobalt Instance (IG/FB/YT)', config.providers.cobaltApiUrl || '', '', Boolean(config.providers.cobaltApiUrl)],
+  ['downloader', 'downloader_custom', 'Custom Downloader API', config.providers.downloaderApiUrl || '', '', Boolean(config.providers.downloaderApiUrl)],
+  ['utility', 'openmeteo', 'Open-Meteo Weather (Free)', 'https://api.open-meteo.com/v1/forecast', '', true],
+  ['utility', 'openweather', 'OpenWeatherMap API', 'https://api.openweathermap.org/data/2.5/weather', '', Boolean(config.providers.openweatherApiKey)],
+  ['utility', 'frankfurter', 'ExchangeRate / Frankfurter (Free)', 'https://open.er-api.com/v6/latest', '', true],
+  ['utility', 'tinyurl', 'TinyURL Public Shortener', 'https://tinyurl.com/api-create.php', '', true],
+  ['utility', 'bitly', 'Bitly URL Shortener', 'https://api-ssl.bitly.com/v4/shorten', '', Boolean(config.providers.bitlyApiKey)],
+];
+
+export function initDatabase(dbPath = config.databasePath) {
+  if (dbInstance && dbPath === config.databasePath) return dbInstance;
+  const dir = path.dirname(dbPath);
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true, mode: 0o700 });
+  }
+  const db = new Database(dbPath);
+  db.pragma('journal_mode = WAL');
+  db.pragma('foreign_keys = ON');
+  db.pragma('busy_timeout = 5000');
+
+  db.exec(SCHEMA_SQL);
+
+  // Restrict DB file permissions
+  try {
+    if (fs.existsSync(dbPath)) fs.chmodSync(dbPath, 0o600);
+  } catch {
+    // Ignore
+  }
+
+  // Seed default bot settings (idempotent)
+  const insertSetting = db.prepare(`INSERT OR IGNORE INTO bot_settings (key, value) VALUES (?, ?)`);
+  const seedSettingsTx = db.transaction(() => {
+    for (const [k, v] of DEFAULT_SETTINGS) insertSetting.run(k, String(v ?? ''));
+    db.prepare(`INSERT OR IGNORE INTO bot_sessions (session_name, status, browser_identity, pairing_label) VALUES ('primary', 'disconnected', ?, ?)`).run(
+      `${config.browserOs} / ${config.browserName} / ${config.browserLabel}`,
+      config.pairingLabel
+    );
+  });
+  seedSettingsTx();
+
+  // Seed API provider records (without overwriting user edits)
+  const insertProvider = db.prepare(`
+    INSERT OR IGNORE INTO api_providers (service_type, provider_name, display_name, endpoint_url, model, enabled, last_status)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `);
+  const seedProvidersTx = db.transaction(() => {
+    for (const [type, name, display, url, model, active] of DEFAULT_PROVIDERS) {
+      insertProvider.run(type, name, display, url, model, active ? 1 : 0, active ? 'configured' : 'not_configured');
+    }
+  });
+  seedProvidersTx();
+
+  // Bootstrap admin user securely (no hardcoded plaintext password)
+  bootstrapAdminUser(db);
+
+  if (dbPath === config.databasePath) {
+    dbInstance = db;
+  }
+  return db;
+}
+
+function bootstrapAdminUser(db) {
+  const count = db.prepare(`SELECT COUNT(*) AS cnt FROM admin_users`).get().cnt;
+  if (config.adminUsername && config.adminPasswordHash && /^\$2[aby]\$/.test(config.adminPasswordHash)) {
+    const existing = db.prepare(`SELECT id FROM admin_users WHERE username = ?`).get(config.adminUsername);
+    if (!existing) {
+      db.prepare(`INSERT INTO admin_users (username, password_hash, role, must_change_password) VALUES (?, ?, 'superadmin', 0)`).run(
+        config.adminUsername,
+        config.adminPasswordHash
+      );
+      logger.info('auth', 'admin_seeded', `Admin "${config.adminUsername}" diinisialisasi dari environment hash.`);
+    }
+    return;
+  }
+  if (count > 0) return;
+
+  const username = config.adminUsername || 'admin';
+  let plainTemp = config.adminInitialPassword || '';
+  let generated = false;
+  if (!plainTemp) {
+    plainTemp = `Mebius-${crypto.randomBytes(9).toString('base64url')}`;
+    generated = true;
+  }
+  const hash = bcrypt.hashSync(plainTemp, 12);
+  db.prepare(`INSERT INTO admin_users (username, password_hash, role, must_change_password) VALUES (?, ?, 'superadmin', 1)`).run(username, hash);
+
+  if (generated) {
+    const noticePath = path.join(path.dirname(config.databasePath), '.bootstrap-admin.txt');
+    const note = [
+      'MEBIUS INITIAL ADMIN CREDENTIALS (DELETE AFTER FIRST LOGIN & PASSWORD CHANGE)',
+      `Username: ${username}`,
+      `Password: ${plainTemp}`,
+      `Generated: ${new Date().toISOString()}`,
+      '',
+    ].join('\n');
+    try {
+      fs.writeFileSync(noticePath, note, { mode: 0o600 });
+      try { fs.chmodSync(noticePath, 0o600); } catch {}
+    } catch {
+      // Ignore write error
+    }
+    // Intentionally log only file path, not password in persistent system_logs
+    console.log(`\n[MEBIUS SECURITY] Initial admin "${username}" created. One-time password saved to: ${noticePath} (chmod 600). Change password immediately after login.\n`);
+  }
+}
+
+export function getDb() {
+  if (!dbInstance) {
+    return initDatabase();
+  }
+  return dbInstance;
+}
+
+export function closeDatabase() {
+  if (dbInstance) {
+    try {
+      dbInstance.close();
+    } catch {
+      // ignore
+    }
+    dbInstance = null;
+  }
+}
+
+export default { initDatabase, getDb, closeDatabase };

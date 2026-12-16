@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MEBIUS Control Panel — Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-mebius.svg" />
+  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="stylesheet" href="/css/dashboard.css" />
+</head>
+<body class="dash-body">
+  <!-- LOGIN VIEW (Always enforced until real session cookie authenticated) -->
+  <div id="loginView" class="login-shell">
+    <div class="login-card">
+      <div class="login-head">
+        <img src="/assets/logo-mebius.svg" alt="MEBIUS" />
+        <div>
+          <h1>MEBIUS LOGIN</h1>
+          <p>Protected Admin Control Panel</p>
+        </div>
+      </div>
+      <div id="loginAlert" class="alert alert-error hidden"></div>
+      <form id="loginForm" autocomplete="off">
+        <div class="field">
+          <label for="loginUsername">Username Admin</label>
+          <input id="loginUsername" name="username" class="input" type="text" required placeholder="admin" />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" name="password" class="input" type="password" required placeholder="••••••••" />
+        </div>
+        <button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%;">Masuk ke Dashboard</button>
+      </form>
+      <div style="margin-top:16px;text-align:center;font-size:0.8rem;color:#6b7280;">
+        <a href="/" style="color:#dc2626;font-weight:600;">← Kembali ke Landing Page</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTHENTICATED DASHBOARD SHELL -->
+  <div id="appShell" class="app-shell hidden">
+    <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <img src="/assets/logo-mebius.svg" alt="MEBIUS" />
+        <div>
+          <div class="brand-title">MEBIUS</div>
+          <div class="brand-sub">Control Panel v1.0</div>
+        </div>
+      </div>
+      <nav class="sidebar-nav" id="sidebarNav">
+        <button class="nav-item active" data-tab="dashboard">📊 Dashboard</button>
+        <button class="nav-item" data-tab="connect">🔗 Connect</button>
+        <button class="nav-item" data-tab="commands">⚡ Commands</button>
+        <button class="nav-item" data-tab="interactive">📱 Interactive Menu</button>
+        <button class="nav-item" data-tab="sticker">🖼️ Sticker Tools</button>
+        <button class="nav-item" data-tab="audio">🎵 Audio Tools</button>
+        <button class="nav-item" data-tab="automation">🤖 Automation</button>
+        <button class="nav-item" data-tab="groups">👥 Group Tools</button>
+        <button class="nav-item" data-tab="api">🔑 API Settings</button>
+        <button class="nav-item" data-tab="settings">⚙️ Bot Settings</button>
+        <button class="nav-item" data-tab="logs">📋 Logs</button>
+        <button class="nav-item" data-tab="about">ℹ️ About</button>
+      </nav>
+      <div class="sidebar-footer">
+        <div style="font-size:0.78rem;color:#6b7280;">Masuk sebagai: <strong id="currentUserName" style="color:#111827;">—</strong></div>
+        <button id="logoutBtn" class="btn btn-outline btn-sm" style="width:100%;">Logout</button>
+      </div>
+    </aside>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggle" class="menu-toggle" aria-label="Menu">☰</button>
+          <h1 id="topbarTitle" class="topbar-title">Dashboard</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="badge badge-gray" id="wsBadge">Socket: —</span>
+          <span class="badge badge-red" id="waTopBadge"><span class="dot offline"></span> OFFLINE</span>
+        </div>
+      </header>
+      <main id="contentArea" class="content"></main>
+    </div>
+  </div>
+
+  <div id="toastWrap" class="toast-wrap"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/dashboard.js"></script>
+</body>
+</html>
