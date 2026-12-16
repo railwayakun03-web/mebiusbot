@@ -1,5 +1,5 @@
-import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js';
-import { icon } from './icons.js';
+import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js?v=2.1';
+import { icon } from './icons.js?v=2.1';
 
 const MENU_CATS = [
   { id: 'general', label: 'GENERAL' },

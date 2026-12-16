@@ -1,10 +1,10 @@
-import { apiRequest, setCsrfToken, toast, fmtDuration } from './api.js';
-import { icon } from './icons.js';
+import { apiRequest, setCsrfToken, toast, fmtDuration } from './api.js?v=2.1';
+import { icon } from './icons.js?v=2.1';
 import {
   renderDashboard, renderConnect, renderCommands, renderInteractive,
   renderStickerTools, renderAudioTools, renderAutomation, renderGroups,
   renderApiSettings, renderBotSettings, renderLogs, renderAbout,
-} from './views.js';
+} from './views.js?v=2.1';
 
 const TAB_TITLES = {
   dashboard: 'Dashboard',
@@ -60,11 +60,11 @@ const state = {
     try {
       await renderer(area, state);
       area.classList.remove('view-animated');
-      void area.offsetWidth; // trigger reflow for smooth tab animation
+      void area.offsetWidth;
       area.classList.add('view-animated');
     } catch (err) {
       if (err.status === 401) {
-        showLoginView('Sesi Anda telah berakhir. Silakan login kembali.');
+        showLoginView('Sesi Anda telah berakhir. Silakan masuk kembali.');
         return;
       }
       area.innerHTML = `<div class="alert alert-error">${icon('alert', 'mb-icon-sm')}<div class="alert-body">Gagal memuat halaman: ${err.message}</div></div>`;
@@ -110,7 +110,7 @@ function connectSocket() {
     if (up) up.textContent = fmtDuration(hb.uptimeMs);
     const mq = document.getElementById('ovMediaJobs');
     if (mq && hb.mediaQueue) {
-      mq.innerHTML = `${hb.mediaQueue.active} <span style="font-size:0.9rem;color:#6b7280;">(${hb.mediaQueue.pending} antre)</span>`;
+      mq.innerHTML = `${hb.mediaQueue.active} <span style="font-size:0.9rem;color:#64748b;">(${hb.mediaQueue.pending} antre)</span>`;
     }
   });
   socket.on('bot:command', (ev) => {
@@ -139,6 +139,8 @@ function switchAuthTab(mode) {
   const regBtn = document.getElementById('tabRegisterBtn');
   const loginForm = document.getElementById('loginForm');
   const regForm = document.getElementById('registerForm');
+  const heading = document.getElementById('authHeading');
+  const subtitle = document.getElementById('authSubtitle');
   const isReg = mode === 'register';
 
   setAuthAlert('');
@@ -149,9 +151,13 @@ function switchAuthTab(mode) {
   regBtn.setAttribute('aria-selected', String(isReg));
   loginForm.classList.toggle('hidden', isReg);
   regForm.classList.toggle('hidden', !isReg);
-  document.getElementById('authSubtitle').textContent = isReg
-    ? 'Buat akun baru dan langsung masuk ke panel MEBIUS'
-    : 'Masuk untuk mengakses control panel MEBIUS';
+
+  if (heading) heading.textContent = isReg ? 'Buat Akun Baru' : 'Selamat Datang';
+  if (subtitle) {
+    subtitle.textContent = isReg
+      ? 'Daftar dan langsung masuk ke dashboard MEBIUS'
+      : 'Masuk ke control panel MEBIUS';
+  }
 }
 
 function applyRegistrationAvailability(enabled) {
@@ -165,10 +171,15 @@ function applyRegistrationAvailability(enabled) {
   if (!allowRegistration) switchAuthTab('login');
 }
 
-function showLoginView(errMsg = '') {
+function showLoginView(errMsg = '', initialTab = 'login') {
   document.getElementById('authLoadingView')?.classList.add('hidden');
   document.getElementById('loginView').classList.remove('hidden');
   document.getElementById('appShell').classList.add('hidden');
+  if (initialTab === 'register' && allowRegistration) {
+    switchAuthTab('register');
+  } else {
+    switchAuthTab('login');
+  }
   setAuthAlert(errMsg, 'error');
   if (socket) { socket.disconnect(); socket = null; }
 }
@@ -181,12 +192,21 @@ function showAppShell(user) {
   document.getElementById('appShell').classList.remove('hidden');
   connectSocket();
   const initialHash = window.location.hash.replace('#', '').trim();
-  state.navigate(RENDERERS[initialHash] ? initialHash : 'dashboard');
+  const targetTab = RENDERERS[initialHash] ? initialHash : 'dashboard';
+  state.navigate(targetTab);
 }
 
 function closeMobileSidebar() {
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('sidebarBackdrop').classList.remove('open');
+}
+
+function setBtnLoading(btn, loading, idleLabel, busyLabel) {
+  if (!btn) return;
+  btn.disabled = loading;
+  btn.innerHTML = loading
+    ? `<span class="btn-spinner" aria-hidden="true"></span> ${busyLabel}`
+    : idleLabel;
 }
 
 // Sidebar & Mobile Drawer
@@ -205,7 +225,7 @@ document.getElementById('tabRegisterBtn').addEventListener('click', () => switch
 document.getElementById('goRegisterLink')?.addEventListener('click', () => switchAuthTab('register'));
 document.getElementById('goLoginLink')?.addEventListener('click', () => switchAuthTab('login'));
 
-// Password show/hide toggles (SVG icons, zero emojis)
+// Password show/hide toggles
 document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
   btn.addEventListener('click', () => {
     const input = document.getElementById(btn.dataset.togglePw);
@@ -217,12 +237,12 @@ document.querySelectorAll('[data-toggle-pw]').forEach((btn) => {
   });
 });
 
-// Password strength meter for Create Account
+// 4-segment password strength meter
 const regPwInput = document.getElementById('regPassword');
 if (regPwInput) {
   regPwInput.addEventListener('input', () => {
     const val = regPwInput.value || '';
-    const fill = document.getElementById('pwStrengthFill');
+    const segs = Array.from(document.querySelectorAll('#pwSegments .pw-seg'));
     const lbl = document.getElementById('pwStrengthLabel');
     let score = 0;
     if (val.length >= 8) score++;
@@ -230,59 +250,58 @@ if (regPwInput) {
     if (/\d/.test(val)) score++;
     if (/[^a-zA-Z0-9]/.test(val) || val.length >= 12) score++;
 
-    if (!val.length) {
-      fill.style.width = '0%';
-      lbl.textContent = '—';
-      lbl.style.color = '#6b7280';
-    } else if (score <= 1) {
-      fill.style.width = '28%';
-      fill.style.background = '#dc2626';
-      lbl.textContent = 'Lemah';
-      lbl.style.color = '#b91c1c';
-    } else if (score === 2) {
-      fill.style.width = '54%';
-      fill.style.background = '#d97706';
-      lbl.textContent = 'Cukup';
-      lbl.style.color = '#b45309';
-    } else if (score === 3) {
-      fill.style.width = '78%';
-      fill.style.background = '#059669';
-      lbl.textContent = 'Kuat';
-      lbl.style.color = '#047857';
-    } else {
-      fill.style.width = '100%';
-      fill.style.background = '#047857';
-      lbl.textContent = 'Sangat Kuat';
-      lbl.style.color = '#065f46';
+    const colors = ['#e2e8f0', '#dc2626', '#d97706', '#10b981', '#047857'];
+    const labels = ['—', 'Lemah', 'Cukup', 'Kuat', 'Sangat Kuat'];
+    const activeColor = val.length ? colors[Math.max(1, score)] : '#e2e8f0';
+
+    segs.forEach((seg, idx) => {
+      seg.style.background = val.length && idx < Math.max(1, score) ? activeColor : '#e2e8f0';
+    });
+    if (lbl) {
+      lbl.textContent = val.length ? labels[Math.max(1, score)] : '—';
+      lbl.style.color = val.length ? activeColor : '#64748b';
     }
   });
 }
 
-// Login submit
+// Login submit (friendly inline validation, zero silent browser errors)
 document.getElementById('loginForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = document.getElementById('loginBtn');
   setAuthAlert('');
-  btn.disabled = true;
-  btn.textContent = 'Memverifikasi...';
+  const username = document.getElementById('loginUsername').value.trim();
+  const password = document.getElementById('loginPassword').value;
+  const remember = Boolean(document.getElementById('loginRemember')?.checked);
+
+  if (!username) {
+    setAuthAlert('Username wajib diisi.', 'error');
+    document.getElementById('loginUsername').focus();
+    return;
+  }
+  if (!password) {
+    setAuthAlert('Password wajib diisi.', 'error');
+    document.getElementById('loginPassword').focus();
+    return;
+  }
+
+  setBtnLoading(btn, true, 'Masuk ke Dashboard', 'Memverifikasi...');
   try {
-    const username = document.getElementById('loginUsername').value.trim();
-    const password = document.getElementById('loginPassword').value;
-    const remember = Boolean(document.getElementById('loginRemember')?.checked);
-    const res = await apiRequest('/api/auth/login', { method: 'POST', body: { username, password, remember } });
+    const res = await apiRequest('/api/auth/login', {
+      method: 'POST',
+      body: { username, password, remember },
+    });
     setCsrfToken(res.csrfToken);
     document.getElementById('loginPassword').value = '';
     showAppShell(res.user);
     toast('Login berhasil. Selamat datang kembali.', 'ok');
   } catch (err) {
-    setAuthAlert(err.message, 'error');
+    setAuthAlert(err.message || 'Gagal masuk. Periksa username dan password Anda.', 'error');
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'Masuk ke Dashboard';
+    setBtnLoading(btn, false, 'Masuk ke Dashboard', 'Memverifikasi...');
   }
 });
 
-// Create Account submit (auto-logs in directly to dashboard)
+// Register submit (auto-logs in straight into Dashboard!)
 document.getElementById('registerForm').addEventListener('submit', async (e) => {
   e.preventDefault();
   const btn = document.getElementById('registerBtn');
@@ -292,13 +311,28 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
   const confirmPassword = document.getElementById('regConfirm').value;
   const remember = Boolean(document.getElementById('regRemember')?.checked);
 
+  if (username.length < 3) {
+    setAuthAlert('Username minimal 3 karakter.', 'error');
+    document.getElementById('regUsername').focus();
+    return;
+  }
+  if (!/^[a-zA-Z0-9_.@-]+$/.test(username)) {
+    setAuthAlert('Username hanya boleh huruf, angka, titik, strip, underscore, atau @.', 'error');
+    document.getElementById('regUsername').focus();
+    return;
+  }
+  if (password.length < 8) {
+    setAuthAlert('Password minimal 8 karakter.', 'error');
+    document.getElementById('regPassword').focus();
+    return;
+  }
   if (password !== confirmPassword) {
-    setAuthAlert('Konfirmasi password tidak cocok.', 'error');
+    setAuthAlert('Konfirmasi password tidak cocok dengan password baru.', 'error');
+    document.getElementById('regConfirm').focus();
     return;
   }
 
-  btn.disabled = true;
-  btn.textContent = 'Membuat akun...';
+  setBtnLoading(btn, true, 'Buat Akun &amp; Masuk', 'Membuat akun...');
   try {
     const res = await apiRequest('/api/auth/register', {
       method: 'POST',
@@ -309,15 +343,12 @@ document.getElementById('registerForm').addEventListener('submit', async (e) => 
     showAppShell(res.user);
     toast(`Akun "${res.user.username}" berhasil dibuat dan langsung masuk.`, 'ok');
   } catch (err) {
-    setAuthAlert(err.message, 'error');
+    setAuthAlert(err.message || 'Gagal membuat akun baru.', 'error');
     if (err.status === 409) {
-      setTimeout(() => {
-        document.getElementById('loginUsername').value = username;
-      }, 50);
+      document.getElementById('loginUsername').value = username;
     }
   } finally {
-    btn.disabled = false;
-    btn.textContent = 'Buat Akun & Masuk';
+    setBtnLoading(btn, false, 'Buat Akun &amp; Masuk', 'Membuat akun...');
   }
 });
 
@@ -327,36 +358,39 @@ document.getElementById('logoutBtn').addEventListener('click', async () => {
     await apiRequest('/api/auth/logout', { method: 'POST' });
   } catch {}
   setCsrfToken('');
-  showLoginView('');
+  showLoginView('', 'login');
   toast('Anda telah logout.');
 });
 
 window.addEventListener('hashchange', () => {
-  if (!state.user) return;
   const h = window.location.hash.replace('#', '').trim();
+  if (!state.user) {
+    if (h === 'register' && allowRegistration) switchAuthTab('register');
+    else if (h === 'login') switchAuthTab('login');
+    return;
+  }
   if (RENDERERS[h] && h !== state.currentTab) state.navigate(h);
 });
 
-// Instant auto-login if active HTTP-only session cookie exists
+// Zero-401 session check via GET /api/auth/status (always HTTP 200)
 (async () => {
-  try {
-    const me = await apiRequest('/api/auth/me');
-    setCsrfToken(me.csrfToken);
-    showAppShell(me.user);
-    return;
-  } catch (err) {
-    if (err.status === 404) {
-      applyRegistrationAvailability(false);
-      showLoginView('Frontend Dashboard aktif, namun Backend API/Bot Baileys/SQLite belum terhubung.');
-      return;
-    }
-  }
-
+  const initialHash = window.location.hash.replace('#', '').trim();
   try {
     const st = await apiRequest('/api/auth/status');
     applyRegistrationAvailability(st.allowRegistration !== false);
-  } catch {
+    if (st.authenticated && st.user) {
+      setCsrfToken(st.csrfToken || '');
+      showAppShell(st.user);
+      return;
+    }
+    showLoginView('', initialHash === 'register' ? 'register' : 'login');
+  } catch (err) {
+    if (err.status === 404) {
+      applyRegistrationAvailability(false);
+      showLoginView('Backend API belum terhubung pada server ini.', 'login');
+      return;
+    }
     applyRegistrationAvailability(true);
+    showLoginView('', initialHash === 'register' ? 'register' : 'login');
   }
-  showLoginView('');
 })();

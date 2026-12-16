@@ -30,11 +30,11 @@ app.disable('x-powered-by');
 // Security headers (configured cleanly so local preview iframe works when ALLOW_PREVIEW_IFRAME=true)
 const cspDirectives = {
   defaultSrc: ["'self'"],
-  scriptSrc: ["'self'"],
+  scriptSrc: ["'self'", 'https://static.cloudflareinsights.com'],
   styleSrc: ["'self'", "'unsafe-inline'"],
   imgSrc: ["'self'", 'data:', 'blob:'],
   mediaSrc: ["'self'", 'data:', 'blob:'],
-  connectSrc: ["'self'", 'ws:', 'wss:'],
+  connectSrc: ["'self'", 'ws:', 'wss:', 'https://cloudflareinsights.com'],
   fontSrc: ["'self'", 'data:'],
   objectSrc: ["'none'"],
   baseUri: ["'self'"],
@@ -84,10 +84,20 @@ app.use((req, res, next) => {
 });
 
 // Static frontend assets (NEVER serves sessions/, data/, backups/)
+// Revalidate HTML/CSS/JS/SVG so Cloudflare & browsers never mix new HTML with stale CSS/JS
 const publicDir = path.join(ROOT_DIR, 'public');
-app.use(express.static(publicDir, { index: 'index.html', dotfiles: 'deny' }));
+app.use(express.static(publicDir, {
+  index: 'index.html',
+  dotfiles: 'deny',
+  setHeaders(res, filePath) {
+    if (/\.(html|css|js|svg)$/i.test(filePath)) {
+      res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+    }
+  },
+}));
 
 app.get('/dashboard', (_req, res) => {
+  res.setHeader('Cache-Control', 'no-cache, must-revalidate');
   res.sendFile(path.join(publicDir, 'dashboard.html'));
 });
 

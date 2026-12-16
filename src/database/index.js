@@ -297,26 +297,13 @@ const DEFAULT_ADMIN_USERNAME = 'admin';
 const DEFAULT_ADMIN_BCRYPT_HASH = '$2b$12$OlTjRSWjZ6j.wCxvri8rwutpfgig/vAKNxZEW26HLCOQzSu.Bur0e';
 
 function bootstrapAdminUser(db) {
-  const migrationKey = 'admin_pw_reset_v2';
-  const hasEnvOverride = Boolean(config.adminUsername && config.adminPasswordHash && /^\$2[aby]\$/.test(config.adminPasswordHash));
+  const migrationKey = 'admin_pw_reset_v3';
 
-  if (hasEnvOverride) {
-    const existing = db.prepare(`SELECT id FROM admin_users WHERE username = ?`).get(config.adminUsername);
-    if (!existing) {
-      db.prepare(`INSERT INTO admin_users (username, password_hash, role, must_change_password) VALUES (?, ?, 'superadmin', 0)`).run(
-        config.adminUsername,
-        config.adminPasswordHash
-      );
-      logger.info('auth', 'admin_seeded', `Admin "${config.adminUsername}" diinisialisasi dari environment hash.`);
-    }
-    return;
-  }
-
-  // One-time reset/seed for primary admin account using salted bcrypt hash (never overwritten again once marked done)
+  // One-time reset/seed for primary admin account using salted bcrypt-12 hash (never overwritten again once marked done)
   const migrated = db.prepare(`SELECT value FROM bot_settings WHERE key = ?`).get(migrationKey);
   if (!migrated || migrated.value !== 'done') {
-    const targetUser = config.adminUsername || DEFAULT_ADMIN_USERNAME;
-    const existing = db.prepare(`SELECT id FROM admin_users WHERE username = ?`).get(targetUser);
+    const targetUser = (config.adminUsername || DEFAULT_ADMIN_USERNAME).trim();
+    const existing = db.prepare(`SELECT id FROM admin_users WHERE LOWER(username) = LOWER(?)`).get(targetUser);
     if (existing) {
       db.prepare(`UPDATE admin_users SET password_hash = ?, must_change_password = 0, updated_at = datetime('now') WHERE id = ?`).run(
         DEFAULT_ADMIN_BCRYPT_HASH,
@@ -329,22 +316,34 @@ function bootstrapAdminUser(db) {
         DEFAULT_ADMIN_BCRYPT_HASH
       );
     }
+    // Also ensure canonical 'admin' exists if ADMIN_USERNAME pointed elsewhere
+    if (targetUser.toLowerCase() !== DEFAULT_ADMIN_USERNAME) {
+      const canonical = db.prepare(`SELECT id FROM admin_users WHERE LOWER(username) = 'admin'`).get();
+      if (canonical) {
+        db.prepare(`UPDATE admin_users SET password_hash = ?, must_change_password = 0, updated_at = datetime('now') WHERE id = ?`).run(
+          DEFAULT_ADMIN_BCRYPT_HASH,
+          canonical.id
+        );
+      } else {
+        db.prepare(`INSERT INTO admin_users (username, password_hash, role, must_change_password) VALUES ('admin', ?, 'superadmin', 0)`).run(
+          DEFAULT_ADMIN_BCRYPT_HASH
+        );
+      }
+    }
     db.prepare(`INSERT INTO bot_settings (key, value, updated_at, updated_by) VALUES (?, 'done', datetime('now'), 'migration') ON CONFLICT(key) DO UPDATE SET value='done', updated_at=datetime('now'), updated_by='migration'`).run(migrationKey);
-    // Remove obsolete one-time bootstrap file if present
     const legacyNotice = path.join(path.dirname(config.databasePath), '.bootstrap-admin.txt');
     try { if (fs.existsSync(legacyNotice)) fs.unlinkSync(legacyNotice); } catch {}
-    logger.info('auth', 'admin_hash_migrated', `Akun admin "${targetUser}" disinkronkan via migrasi hash bcrypt.`);
+    logger.info('auth', 'admin_hash_migrated_v3', `Akun admin "${targetUser}" disinkronkan via migrasi satu kali v3.`);
     return;
   }
 
   const count = db.prepare(`SELECT COUNT(*) AS cnt FROM admin_users`).get().cnt;
   if (count > 0) return;
 
-  const username = config.adminUsername || DEFAULT_ADMIN_USERNAME;
-  let plainTemp = config.adminInitialPassword || '';
-  if (plainTemp) {
-    const hash = bcrypt.hashSync(plainTemp, 12);
-    db.prepare(`INSERT INTO admin_users (username, password_hash, role, must_change_password) VALUES (?, ?, 'superadmin', 1)`).run(username, hash);
+  const username = (config.adminUsername || DEFAULT_ADMIN_USERNAME).trim();
+  const hasEnvOverride = Boolean(config.adminPasswordHash && /^\$2[aby]\$/.test(config.adminPasswordHash));
+  if (hasEnvOverride) {
+    db.prepare(`INSERT INTO admin_users (username, password_hash, role, must_change_password) VALUES (?, ?, 'superadmin', 0)`).run(username, config.adminPasswordHash);
   } else {
     db.prepare(`INSERT INTO admin_users (username, password_hash, role, must_change_password) VALUES (?, ?, 'superadmin', 0)`).run(username, DEFAULT_ADMIN_BCRYPT_HASH);
   }

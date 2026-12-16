@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MEBIUS — WhatsApp Automation System</title>
   <meta name="description" content="Your personal WhatsApp automation system. Powerful, lightweight, and always connected." />
-  <link rel="icon" type="image/svg+xml" href="/assets/logo-mebius.svg" />
-  <link rel="stylesheet" href="/css/theme.css" />
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-mebius.svg?v=2.1" />
+  <link rel="stylesheet" href="/css/theme.css?v=2.1" />
 </head>
 <body>
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
@@ -14,19 +14,20 @@
   <header class="nav">
     <div class="container nav-inner">
       <a href="/" class="brand">
-        <img src="/assets/logo-mebius.svg" alt="MEBIUS Logo" />
-        <div>
+        <img src="/assets/logo-mebius.svg?v=2.1" width="34" height="34" alt="MEBIUS Logo" />
+        <div class="brand-text">
           <div class="brand-title">MEBIUS</div>
           <div class="brand-sub">WhatsApp Automation System</div>
         </div>
       </a>
-      <nav class="nav-links">
+      <nav class="nav-links" aria-label="Navigasi Utama">
         <a href="#features">Fitur</a>
         <a href="#commands">120 Commands</a>
-        <a href="#architecture">Arsitektur</a>
+        <a href="#quickstart">Cara Mulai</a>
       </nav>
-      <div class="flex-gap">
-        <a href="/dashboard" class="btn btn-primary btn-sm">Open Dashboard</a>
+      <div class="nav-actions">
+        <a href="/dashboard#register" class="btn btn-ghost btn-sm">Buat Akun</a>
+        <a href="/dashboard" class="btn btn-primary btn-sm">Masuk Dashboard</a>
       </div>
     </div>
   </header>
@@ -41,16 +42,16 @@
           </div>
           <h1 data-reveal="up" data-delay="70">UNLEASH THE POWER OF <span>MEBIUS</span></h1>
           <p class="lead" data-reveal="up" data-delay="140">
-            Your personal WhatsApp automation system. Powerful, lightweight, and always connected.
+            Panel otomasi WhatsApp modern dengan 120 command modular, pairing resmi <strong>MEBIUSBT</strong>, pemrosesan media Sharp &amp; FFmpeg, serta monitoring real-time.
           </p>
           <div class="hero-actions" data-reveal="up" data-delay="210">
-            <a href="/dashboard" class="btn btn-primary">
-              <svg class="mb-icon mb-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-              Open Dashboard
+            <a href="/dashboard" class="btn btn-primary btn-lg">
+              <svg class="mb-icon mb-icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+              Buka Dashboard
             </a>
-            <a href="/dashboard#connect" class="btn btn-outline">
-              <svg class="mb-icon mb-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-              Connect WhatsApp
+            <a href="/dashboard#register" class="btn btn-outline btn-lg">
+              <svg class="mb-icon mb-icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+              Buat Akun Baru
             </a>
           </div>
           <div class="hero-meta" data-reveal="up" data-delay="280">
@@ -63,14 +64,23 @@
               <div class="v">Baileys 7</div>
             </div>
             <div class="meta-box">
-              <div class="k">Server Uptime</div>
+              <div class="k">Uptime</div>
               <div class="v" id="metaUptime">—</div>
             </div>
           </div>
         </div>
-        <div class="hero-art-wrap" data-parallax="0.09" data-reveal="scale" data-delay="140">
+
+        <div class="hero-art-wrap" data-parallax="0.07" data-reveal="scale" data-delay="120">
+          <div class="hero-float hero-float-top">
+            <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            120 Commands Aktif
+          </div>
           <div class="hero-art">
-            <img src="/assets/hero-energy.svg" alt="MEBIUS Red and White Energy Illustration" />
+            <img src="/assets/hero-energy.svg?v=2.1" width="420" height="350" alt="MEBIUS Red and White Energy Illustration" />
+          </div>
+          <div class="hero-float hero-float-bot">
+            <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            AES-256-GCM · Socket.IO
           </div>
         </div>
       </div>
@@ -81,50 +91,50 @@
         <div class="section-head" data-reveal="up">
           <span class="badge badge-red">CONTROL PANEL FEATURES</span>
           <h2>Dirancang Sebagai Sistem Produksi Nyata</h2>
-          <p>Bukan sekadar demo statis. Setiap modul terhubung langsung ke SQLite, Baileys, Sharp, FFmpeg, dan Socket.IO real-time.</p>
+          <p>Setiap modul terhubung langsung ke SQLite, Baileys, Sharp, FFmpeg, dan Socket.IO real-time tanpa statistik palsu.</p>
         </div>
         <div class="grid-3">
           <article class="card" data-reveal="up" data-delay="0">
             <div class="card-icon">
-              <svg class="mb-icon mb-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              <svg class="mb-icon mb-icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
             </div>
             <h3>120 Command Terverifikasi</h3>
-            <p>12 kategori terpisah (General hingga Owner &amp; System) dengan auto-loader modular, validasi input, cooldown, dan katalog lengkap <code>.sa</code>.</p>
+            <p>12 kategori modular dengan auto-loader, validasi input, cooldown, manajemen alias, dan katalog <code>.sa</code>.</p>
           </article>
-          <article class="card" data-reveal="up" data-delay="80">
+          <article class="card" data-reveal="up" data-delay="60">
             <div class="card-icon">
-              <svg class="mb-icon mb-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              <svg class="mb-icon mb-icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             </div>
-            <h3>Pairing WhatsApp Nyata</h3>
-            <p>Request pairing code langsung melalui Baileys <code>requestPairingCode</code> dengan identitas <code>MEBIUSBT</code> dan fallback kode resmi WhatsApp.</p>
+            <h3>Pairing WhatsApp Resmi</h3>
+            <p>Request pairing code lewat Baileys <code>requestPairingCode</code> dengan label <code>MEBIUSBT</code> dan fallback kode standar WhatsApp.</p>
           </article>
-          <article class="card" data-reveal="up" data-delay="160">
+          <article class="card" data-reveal="up" data-delay="120">
             <div class="card-icon">
-              <svg class="mb-icon mb-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+              <svg class="mb-icon mb-icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
             </div>
             <h3>Media Engine Sharp &amp; FFmpeg</h3>
-            <p>Pemrosesan sticker WebP/animasi, EXIF watermark, audio efek (bass, deep, nightcore, slow/fast), dan kompresi/konversi video asli.</p>
+            <p>Sticker WebP/animasi, EXIF watermark, efek audio (bass, deep, nightcore, slow/fast), dan kompresi video langsung di server.</p>
           </article>
           <article class="card" data-reveal="up" data-delay="0">
             <div class="card-icon">
-              <svg class="mb-icon mb-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
+              <svg class="mb-icon mb-icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
             </div>
             <h3>Interactive Menu &amp; Fallback</h3>
-            <p>Mendukung Native Flow Buttons, List Message, serta fallback otomatis teks bernomor 1–12 agar tetap berjalan di semua HP Android.</p>
+            <p>Mendukung Native Flow Buttons, List Message, dan fallback otomatis teks bernomor 1–12 agar kompatibel di semua perangkat.</p>
           </article>
-          <article class="card" data-reveal="up" data-delay="80">
+          <article class="card" data-reveal="up" data-delay="60">
             <div class="card-icon">
-              <svg class="mb-icon mb-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              <svg class="mb-icon mb-icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
             </div>
-            <h3>Keamanan Dashboard</h3>
-            <p>Login &amp; registrasi bcrypt, HTTP-only cookies, CSRF protection, rate limiting, enkripsi API key AES-256-GCM, audit log, dan isolasi folder <code>sessions/</code>.</p>
+            <h3>Keamanan Berlapis</h3>
+            <p>Autentikasi bcrypt, cookie HTTP-only, proteksi CSRF, rate limiter, enkripsi API key AES-256-GCM, serta isolasi folder <code>sessions/</code>.</p>
           </article>
-          <article class="card" data-reveal="up" data-delay="160">
+          <article class="card" data-reveal="up" data-delay="120">
             <div class="card-icon">
-              <svg class="mb-icon mb-icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
+              <svg class="mb-icon mb-icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg>
             </div>
-            <h3>Real-Time Socket.IO &amp; Container</h3>
-            <p>Pembaruan status koneksi, log sistem, antrean media, dan metrik SQLite secara instan tanpa statistik palsu. Siap jalan 24/7 di Railway &amp; Ubuntu 22.04.</p>
+            <h3>Real-Time Socket.IO</h3>
+            <p>Pantau koneksi bot, antrean media, dan log sistem secara instan 24/7 di Railway maupun VPS Ubuntu 22.04.</p>
           </article>
         </div>
       </div>
@@ -133,37 +143,69 @@
     <section class="section" id="commands">
       <div class="container">
         <div class="section-head" data-reveal="up">
-          <span class="badge badge-red">12 CATEGORIES x 10 COMMANDS</span>
+          <span class="badge badge-red">12 CATEGORIES &times; 10 COMMANDS</span>
           <h2>Katalog Lengkap 120 Command MEBIUS</h2>
-          <p>Setiap command memiliki file handler sendiri di <code>src/commands/&lt;kategori&gt;/</code>.</p>
+          <p>Filter berdasarkan kelompok untuk meninjau daftar perintah yang tersedia di <code>src/commands/</code>.</p>
         </div>
-        <div class="grid-4">
-          <div class="cat-pill" data-reveal="up" data-delay="0"><strong>A. General <span class="badge badge-gray">1–10</span></strong><small>.menu, .help, .ping, .runtime, .owner, .info, .status, .speed, .profile, .report</small></div>
-          <div class="cat-pill" data-reveal="up" data-delay="45"><strong>B. Sticker Maker <span class="badge badge-gray">11–20</span></strong><small>.sticker, .s, .toimg, .tovideo, .take, .circle, .crop, .emojimix, .stickerwm, .stickerinfo</small></div>
-          <div class="cat-pill" data-reveal="up" data-delay="90"><strong>C. Audio Processing <span class="badge badge-gray">21–30</span></strong><small>.tomp3, .toaudio, .bass, .deep, .nightcore, .slow, .fast, .reverse, .volume, .audioinfo</small></div>
-          <div class="cat-pill" data-reveal="up" data-delay="135"><strong>D. Image Processing <span class="badge badge-gray">31–40</span></strong><small>.blur, .sharpen, .brightness, .contrast, .grayscale, .mirror, .flip, .rotate, .resize, .removebg</small></div>
-          <div class="cat-pill" data-reveal="up" data-delay="0"><strong>E. Video Processing <span class="badge badge-gray">41–50</span></strong><small>.compress, .gif, .mp4, .mute, .speedvideo, .reversevideo, .videoinfo, .thumbnail, .extractframe, .mergevideo</small></div>
-          <div class="cat-pill" data-reveal="up" data-delay="45"><strong>F. Downloader <span class="badge badge-gray">51–60</span></strong><small>.tiktok, .instagram, .facebook, .pinterest, .twitter, .youtube, .ytmp3, .ytmp4, .media, .checkurl</small></div>
-          <div class="cat-pill" data-reveal="up" data-delay="90"><strong>G. Group Management <span class="badge badge-gray">61–70</span></strong><small>.groupinfo, .groupopen, .groupclose, .add, .kick, .promote, .demote, .tagall, .hidetag, .linkgroup</small></div>
-          <div class="cat-pill" data-reveal="up" data-delay="135"><strong>H. Automation <span class="badge badge-gray">71–80</span></strong><small>.autoread, .autoreact, .autoreply, .welcome, .goodbye, .antispam, .antlink, .antilinkgc, .antibot, .filter</small></div>
-          <div class="cat-pill" data-reveal="up" data-delay="0"><strong>I. Fun &amp; Games <span class="badge badge-gray">81–90</span></strong><small>.joke, .quotes, .fact, .motivasi, .pantun, .puisi, .tebakgambar, .tebakkata, .truth, .dare</small></div>
-          <div class="cat-pill" data-reveal="up" data-delay="45"><strong>J. AI Tools <span class="badge badge-gray">91–100</span></strong><small>.ai, .ask, .translate, .summarize, .grammar, .rewrite, .code, .explain, .caption, .story</small></div>
-          <div class="cat-pill" data-reveal="up" data-delay="90"><strong>K. Utility <span class="badge badge-gray">101–110</span></strong><small>.calculator, .shortlink, .qr, .readqr, .weather, .currency, .time, .calendar, .password, .base64</small></div>
-          <div class="cat-pill" data-reveal="up" data-delay="135"><strong>L. Owner &amp; System <span class="badge badge-red">111–120</span></strong><small>.setprefix, .setname, .setbio, .maintenance, .block, .unblock, .restart, .backup, .logs, .sa</small></div>
+
+        <div class="filter-bar" role="tablist" aria-label="Filter Kategori Command">
+          <button type="button" class="filter-chip active" data-filter="all">Semua (12)</button>
+          <button type="button" class="filter-chip" data-filter="media">Media &amp; Downloader</button>
+          <button type="button" class="filter-chip" data-filter="group">Grup &amp; Otomasi</button>
+          <button type="button" class="filter-chip" data-filter="smart">AI, Utility &amp; Fun</button>
+          <button type="button" class="filter-chip" data-filter="core">General &amp; Owner</button>
+        </div>
+
+        <div class="grid-4" id="commandCatalog">
+          <div class="cat-pill" data-group="core" data-reveal="up" data-delay="0"><div class="cat-pill-head"><strong>General</strong><span class="badge badge-gray">1–10</span></div><small>.menu .help .ping .runtime .owner .info .status .speed .profile .report</small></div>
+          <div class="cat-pill" data-group="media" data-reveal="up" data-delay="40"><div class="cat-pill-head"><strong>Sticker Maker</strong><span class="badge badge-gray">11–20</span></div><small>.sticker .s .toimg .tovideo .take .circle .crop .emojimix .stickerwm .stickerinfo</small></div>
+          <div class="cat-pill" data-group="media" data-reveal="up" data-delay="80"><div class="cat-pill-head"><strong>Audio Tools</strong><span class="badge badge-gray">21–30</span></div><small>.tomp3 .toaudio .bass .deep .nightcore .slow .fast .reverse .volume .audioinfo</small></div>
+          <div class="cat-pill" data-group="media" data-reveal="up" data-delay="120"><div class="cat-pill-head"><strong>Image Tools</strong><span class="badge badge-gray">31–40</span></div><small>.blur .sharpen .brightness .contrast .grayscale .mirror .flip .rotate .resize .removebg</small></div>
+          <div class="cat-pill" data-group="media" data-reveal="up" data-delay="0"><div class="cat-pill-head"><strong>Video Tools</strong><span class="badge badge-gray">41–50</span></div><small>.compress .gif .mp4 .mute .speedvideo .reversevideo .videoinfo .thumbnail .extractframe .mergevideo</small></div>
+          <div class="cat-pill" data-group="media" data-reveal="up" data-delay="40"><div class="cat-pill-head"><strong>Downloader</strong><span class="badge badge-gray">51–60</span></div><small>.tiktok .instagram .facebook .pinterest .twitter .youtube .ytmp3 .ytmp4 .media .checkurl</small></div>
+          <div class="cat-pill" data-group="group" data-reveal="up" data-delay="80"><div class="cat-pill-head"><strong>Group Tools</strong><span class="badge badge-gray">61–70</span></div><small>.groupinfo .groupopen .groupclose .add .kick .promote .demote .tagall .hidetag .linkgroup</small></div>
+          <div class="cat-pill" data-group="group" data-reveal="up" data-delay="120"><div class="cat-pill-head"><strong>Automation</strong><span class="badge badge-gray">71–80</span></div><small>.autoread .autoreact .autoreply .welcome .goodbye .antispam .antlink .antilinkgc .antibot .filter</small></div>
+          <div class="cat-pill" data-group="smart" data-reveal="up" data-delay="0"><div class="cat-pill-head"><strong>Fun &amp; Games</strong><span class="badge badge-gray">81–90</span></div><small>.joke .quotes .fact .motivasi .pantun .puisi .tebakgambar .tebakkata .truth .dare</small></div>
+          <div class="cat-pill" data-group="smart" data-reveal="up" data-delay="40"><div class="cat-pill-head"><strong>AI Tools</strong><span class="badge badge-gray">91–100</span></div><small>.ai .ask .translate .summarize .grammar .rewrite .code .explain .caption .story</small></div>
+          <div class="cat-pill" data-group="smart" data-reveal="up" data-delay="80"><div class="cat-pill-head"><strong>Utility</strong><span class="badge badge-gray">101–110</span></div><small>.calculator .shortlink .qr .readqr .weather .currency .time .calendar .password .base64</small></div>
+          <div class="cat-pill" data-group="core" data-reveal="up" data-delay="120"><div class="cat-pill-head"><strong>Owner &amp; System</strong><span class="badge badge-red">111–120</span></div><small>.setprefix .setname .setbio .maintenance .block .unblock .restart .backup .logs .sa</small></div>
         </div>
       </div>
     </section>
 
-    <section class="section section-alt" id="architecture">
+    <section class="section section-alt" id="quickstart">
       <div class="container">
+        <div class="section-head" data-reveal="up">
+          <span class="badge badge-red">QUICK START</span>
+          <h2>Mulai dalam 3 Langkah Singkat</h2>
+          <p>Alur sederhana dari buat akun hingga bot WhatsApp aktif beroperasi.</p>
+        </div>
+        <div class="steps-grid" style="margin-bottom:44px;">
+          <div class="step-card" data-reveal="up" data-delay="0">
+            <div class="step-num">01</div>
+            <h3>Buat Akun atau Masuk</h3>
+            <p>Daftar akun baru langsung dari halaman dashboard — otomatis masuk ke panel kontrol tanpa perlu login ulang.</p>
+          </div>
+          <div class="step-card" data-reveal="up" data-delay="70">
+            <div class="step-num">02</div>
+            <h3>Pairing MEBIUSBT</h3>
+            <p>Buka tab <strong>Connect</strong>, masukkan nomor WhatsApp, lalu tautkan kode 8 karakter atau scan QR resmi.</p>
+          </div>
+          <div class="step-card" data-reveal="up" data-delay="140">
+            <div class="step-num">03</div>
+            <h3>Operasikan 120 Command</h3>
+            <p>Atur otomasi grup, API key terenkripsi, stiker, audio, dan pantau log real-time dari satu dashboard.</p>
+          </div>
+        </div>
+
         <div class="cta-band" data-reveal="scale">
           <div>
             <h2>Siap Mengoperasikan MEBIUS?</h2>
-            <p>Masuk atau buat akun pada panel kontrol aman untuk pairing WhatsApp, memantau log real-time, dan mengelola 120 command.</p>
+            <p>Buat akun baru atau masuk ke control panel aman untuk mulai pairing WhatsApp dan mengelola semua fitur.</p>
           </div>
-          <div class="flex-gap">
-            <a href="/dashboard" class="btn" style="background:#fff;color:#b91c1c;">Open Dashboard</a>
-            <a href="/dashboard#connect" class="btn" style="border:1px solid rgba(255,255,255,0.7);color:#fff;">Request MEBIUSBT</a>
+          <div class="cta-actions">
+            <a href="/dashboard#register" class="btn btn-white btn-lg">Buat Akun Gratis</a>
+            <a href="/dashboard" class="btn btn-glass btn-lg">Masuk ke Dashboard</a>
           </div>
         </div>
       </div>
@@ -173,14 +215,14 @@
   <footer class="footer" data-reveal="up">
     <div class="container footer-inner">
       <div class="flex-gap">
-        <img src="/assets/logo-mebius.svg" alt="MEBIUS" style="width:22px;height:22px;" />
+        <img src="/assets/logo-mebius.svg?v=2.1" width="22" height="22" alt="MEBIUS" />
         <span><strong>MEBIUS</strong> &middot; WhatsApp Automation System &middot; <span id="footDomain">mebiusbot.dpdns.org</span></span>
       </div>
       <div>Developed by <strong>BimzOfficial</strong> &middot; Node.js + SQLite + Baileys + Socket.IO</div>
     </div>
   </footer>
 
-  <script type="module" src="/js/animations.js"></script>
-  <script type="module" src="/js/landing.js"></script>
+  <script type="module" src="/js/animations.js?v=2.1"></script>
+  <script type="module" src="/js/landing.js?v=2.1"></script>
 </body>
 </html>

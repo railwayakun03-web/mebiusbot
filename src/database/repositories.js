@@ -339,7 +339,9 @@ export const adminRepo = {
     return getDb().prepare(`SELECT COUNT(*) AS cnt FROM admin_users`).get().cnt;
   },
   findByUsername(username) {
-    return getDb().prepare(`SELECT * FROM admin_users WHERE username = ?`).get(username);
+    const cleaned = String(username || '').trim();
+    if (!cleaned) return undefined;
+    return getDb().prepare(`SELECT * FROM admin_users WHERE LOWER(username) = LOWER(?)`).get(cleaned);
   },
   create({ username, passwordHash, role = 'admin', mustChangePassword = 0 }) {
     const info = getDb()

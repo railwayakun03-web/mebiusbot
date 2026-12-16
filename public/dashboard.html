@@ -3,123 +3,188 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MEBIUS Control Panel — Dashboard</title>
-  <link rel="icon" type="image/svg+xml" href="/assets/logo-mebius.svg" />
-  <link rel="stylesheet" href="/css/theme.css" />
-  <link rel="stylesheet" href="/css/dashboard.css" />
+  <title>MEBIUS Control Panel — Masuk &amp; Dashboard</title>
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-mebius.svg?v=2.1" />
+  <link rel="stylesheet" href="/css/theme.css?v=2.1" />
+  <link rel="stylesheet" href="/css/dashboard.css?v=2.1" />
 </head>
 <body class="dash-body">
   <!-- AUTO-SESSION CHECKING SPLASH (prevents login flash when already signed in) -->
   <div id="authLoadingView" class="auth-loading">
-    <img src="/assets/logo-mebius.svg" alt="MEBIUS" style="width:48px;height:48px;" />
+    <img src="/assets/logo-mebius.svg?v=2.1" width="46" height="46" alt="MEBIUS" />
     <div class="auth-spinner" aria-hidden="true"></div>
     <span>Memeriksa sesi MEBIUS...</span>
   </div>
 
-  <!-- LOGIN & REGISTER VIEW -->
+  <!-- MODERN SPLIT-SCREEN LOGIN & REGISTER VIEW -->
   <div id="loginView" class="login-shell hidden">
-    <div class="login-card">
-      <div class="login-head">
-        <div class="login-logo-wrap">
-          <img src="/assets/logo-mebius.svg" alt="MEBIUS Logo" />
+    <div class="auth-frame">
+      <!-- Left Brand Showcase (Desktop) -->
+      <aside class="auth-brand-panel" aria-label="Tentang MEBIUS">
+        <div class="auth-bp-logo">
+          <img src="/assets/logo-mebius.svg?v=2.1" width="38" height="38" alt="MEBIUS" />
+          <span>MEBIUS</span>
         </div>
-        <div>
-          <h1>MEBIUS PANEL</h1>
-          <p id="authSubtitle">Masuk atau buat akun untuk membuka control panel</p>
+
+        <div class="auth-bp-body">
+          <span class="auth-bp-tag">CONTROL PANEL V1.0</span>
+          <h2>Satu Panel untuk Otomasi WhatsApp Anda</h2>
+          <p>Kelola pairing, 120 command modular, media Sharp &amp; FFmpeg, API key terenkripsi, dan log real-time dari satu tempat.</p>
+          <ul class="auth-bp-list">
+            <li>
+              <span class="auth-bp-ico">
+                <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </span>
+              120 Command terverifikasi dalam 12 kategori
+            </li>
+            <li>
+              <span class="auth-bp-ico">
+                <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+              </span>
+              Pairing resmi Baileys <code>MEBIUSBT</code> &amp; QR
+            </li>
+            <li>
+              <span class="auth-bp-ico">
+                <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              Keamanan bcrypt, CSRF &amp; enkripsi AES-256-GCM
+            </li>
+          </ul>
         </div>
-      </div>
 
-      <div id="authTabs" class="auth-tabs" role="tablist">
-        <div class="auth-tab-slider" aria-hidden="true"></div>
-        <button id="tabLoginBtn" type="button" class="auth-tab-btn active" role="tab" aria-selected="true">
-          <svg class="mb-icon mb-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
-          Masuk
-        </button>
-        <button id="tabRegisterBtn" type="button" class="auth-tab-btn" role="tab" aria-selected="false">
-          <svg class="mb-icon mb-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-          Buat Akun
-        </button>
-      </div>
-
-      <div id="loginAlert" class="alert alert-error hidden"></div>
-      <div id="loginSuccess" class="alert alert-success hidden"></div>
-
-      <!-- SIGN IN FORM -->
-      <form id="loginForm" class="auth-form-pane" autocomplete="on">
-        <div class="field">
-          <label for="loginUsername">Username</label>
-          <input id="loginUsername" name="username" class="input" type="text" required autocomplete="username" placeholder="Masukkan username" />
+        <div class="auth-bp-foot">
+          mebiusbot.dpdns.org &middot; Developed by BimzOfficial
         </div>
-        <div class="field">
-          <label for="loginPassword">Password</label>
-          <div class="pw-wrap">
-            <input id="loginPassword" name="password" class="input" type="password" required autocomplete="current-password" placeholder="Masukkan password" />
-            <button type="button" class="pw-toggle" data-toggle-pw="loginPassword" aria-label="Tampilkan password">
-              <svg class="mb-icon mb-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
+      </aside>
+
+      <!-- Right Auth Form Card -->
+      <div class="login-card">
+        <div class="login-head">
+          <div class="login-logo-wrap">
+            <img src="/assets/logo-mebius.svg?v=2.1" width="28" height="28" alt="MEBIUS" />
+          </div>
+          <div>
+            <h1 id="authHeading">Selamat Datang</h1>
+            <p id="authSubtitle">Masuk ke control panel MEBIUS</p>
           </div>
         </div>
-        <div class="field">
-          <label class="switch" style="font-size:0.83rem;font-weight:500;">
-            <input id="loginRemember" type="checkbox" checked />
-            Ingat sesi ini di perangkat (7 hari)
-          </label>
-        </div>
-        <button id="loginBtn" type="submit" class="btn btn-primary" style="width:100%;">
-          Masuk ke Dashboard
-        </button>
-        <div id="switchToRegisterHint" class="auth-switch-hint">
-          Belum punya akun? <button type="button" class="auth-link-btn" id="goRegisterLink">Buat akun baru</button>
-        </div>
-      </form>
 
-      <!-- CREATE ACCOUNT FORM -->
-      <form id="registerForm" class="auth-form-pane hidden" autocomplete="off">
-        <div class="field">
-          <label for="regUsername">Username Baru</label>
-          <input id="regUsername" name="username" class="input" type="text" required minlength="3" maxlength="32" pattern="[a-zA-Z0-9_.\-]+" autocomplete="username" placeholder="Contoh: bimz_dev" />
+        <div id="authTabs" class="auth-tabs" role="tablist">
+          <div class="auth-tab-slider" aria-hidden="true"></div>
+          <button id="tabLoginBtn" type="button" class="auth-tab-btn active" role="tab" aria-selected="true">
+            <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+            Masuk
+          </button>
+          <button id="tabRegisterBtn" type="button" class="auth-tab-btn" role="tab" aria-selected="false">
+            <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+            Buat Akun
+          </button>
         </div>
-        <div class="field">
-          <label for="regPassword">Password Baru (min 8 karakter)</label>
-          <div class="pw-wrap">
-            <input id="regPassword" name="password" class="input" type="password" required minlength="8" autocomplete="new-password" placeholder="Minimal 8 karakter" />
-            <button type="button" class="pw-toggle" data-toggle-pw="regPassword" aria-label="Tampilkan password">
-              <svg class="mb-icon mb-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-          </div>
-          <div class="pw-meter">
-            <div class="pw-meter-track"><div class="pw-meter-fill" id="pwStrengthFill"></div></div>
-            <span class="pw-meter-label" id="pwStrengthLabel">—</span>
-          </div>
-        </div>
-        <div class="field">
-          <label for="regConfirm">Konfirmasi Password</label>
-          <div class="pw-wrap">
-            <input id="regConfirm" name="confirmPassword" class="input" type="password" required minlength="8" autocomplete="new-password" placeholder="Ulangi password" />
-            <button type="button" class="pw-toggle" data-toggle-pw="regConfirm" aria-label="Tampilkan konfirmasi password">
-              <svg class="mb-icon mb-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
-            </button>
-          </div>
-        </div>
-        <div class="field">
-          <label class="switch" style="font-size:0.83rem;font-weight:500;">
-            <input id="regRemember" type="checkbox" checked />
-            Langsung simpan sesi &amp; masuk dashboard
-          </label>
-        </div>
-        <button id="registerBtn" type="submit" class="btn btn-primary" style="width:100%;">
-          Buat Akun &amp; Masuk
-        </button>
-        <div class="auth-switch-hint">
-          Sudah punya akun? <button type="button" class="auth-link-btn" id="goLoginLink">Masuk sekarang</button>
-        </div>
-      </form>
 
-      <div class="auth-back">
-        <a href="/">
-          <svg class="mb-icon mb-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
-          Kembali ke Landing Page
-        </a>
+        <div id="loginAlert" class="alert alert-error hidden" role="alert"></div>
+        <div id="loginSuccess" class="alert alert-success hidden" role="status"></div>
+
+        <!-- SIGN IN FORM -->
+        <form id="loginForm" class="auth-form-pane" autocomplete="on" novalidate>
+          <div class="field">
+            <label for="loginUsername">Username</label>
+            <div class="input-icon-wrap">
+              <span class="input-lead">
+                <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <input id="loginUsername" name="username" class="input" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Masukkan username" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="loginPassword">Password</label>
+            <div class="input-icon-wrap has-toggle">
+              <span class="input-lead">
+                <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input id="loginPassword" name="password" class="input" type="password" autocomplete="current-password" placeholder="Masukkan password" />
+              <button type="button" class="pw-toggle" data-toggle-pw="loginPassword" aria-label="Tampilkan password">
+                <svg class="mb-icon mb-icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="auth-meta-row">
+            <label class="switch">
+              <input id="loginRemember" type="checkbox" checked />
+              Ingat sesi (7 hari)
+            </label>
+          </div>
+          <button id="loginBtn" type="submit" class="btn btn-primary auth-submit-btn">
+            Masuk ke Dashboard
+          </button>
+          <div id="switchToRegisterHint" class="auth-switch-hint">
+            Belum punya akun? <button type="button" class="auth-link-btn" id="goRegisterLink">Buat akun baru</button>
+          </div>
+        </form>
+
+        <!-- CREATE ACCOUNT FORM -->
+        <form id="registerForm" class="auth-form-pane hidden" autocomplete="off" novalidate>
+          <div class="field">
+            <label for="regUsername">Username atau Email</label>
+            <div class="input-icon-wrap">
+              <span class="input-lead">
+                <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </span>
+              <input id="regUsername" name="username" class="input" type="text" maxlength="48" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Contoh: bimz_dev" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="regPassword">Password Baru (minimal 8 karakter)</label>
+            <div class="input-icon-wrap has-toggle">
+              <span class="input-lead">
+                <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              </span>
+              <input id="regPassword" name="password" class="input" type="password" autocomplete="new-password" placeholder="Minimal 8 karakter" />
+              <button type="button" class="pw-toggle" data-toggle-pw="regPassword" aria-label="Tampilkan password">
+                <svg class="mb-icon mb-icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <div class="pw-meter">
+              <div class="pw-segments" id="pwSegments" aria-hidden="true">
+                <span class="pw-seg"></span>
+                <span class="pw-seg"></span>
+                <span class="pw-seg"></span>
+                <span class="pw-seg"></span>
+              </div>
+              <span class="pw-meter-label" id="pwStrengthLabel">—</span>
+            </div>
+          </div>
+          <div class="field">
+            <label for="regConfirm">Konfirmasi Password</label>
+            <div class="input-icon-wrap has-toggle">
+              <span class="input-lead">
+                <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              </span>
+              <input id="regConfirm" name="confirmPassword" class="input" type="password" autocomplete="new-password" placeholder="Ulangi password" />
+              <button type="button" class="pw-toggle" data-toggle-pw="regConfirm" aria-label="Tampilkan konfirmasi password">
+                <svg class="mb-icon mb-icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="auth-meta-row">
+            <label class="switch">
+              <input id="regRemember" type="checkbox" checked />
+              Simpan sesi (7 hari)
+            </label>
+          </div>
+          <button id="registerBtn" type="submit" class="btn btn-primary auth-submit-btn">
+            Buat Akun &amp; Masuk
+          </button>
+          <div class="auth-switch-hint">
+            Sudah punya akun? <button type="button" class="auth-link-btn" id="goLoginLink">Masuk sekarang</button>
+          </div>
+        </form>
+
+        <div class="auth-back">
+          <a href="/">
+            <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Kembali ke Landing Page
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -129,7 +194,7 @@
     <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-brand">
-        <img src="/assets/logo-mebius.svg" alt="MEBIUS" />
+        <img src="/assets/logo-mebius.svg?v=2.1" width="34" height="34" alt="MEBIUS" />
         <div>
           <div class="brand-title">MEBIUS</div>
           <div class="brand-sub">Control Panel v1.0</div>
@@ -137,58 +202,58 @@
       </div>
       <nav class="sidebar-nav" id="sidebarNav">
         <button class="nav-item active" data-tab="dashboard">
-          <svg class="mb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+          <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
           Dashboard
         </button>
         <button class="nav-item" data-tab="connect">
-          <svg class="mb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
           Connect
         </button>
         <button class="nav-item" data-tab="commands">
-          <svg class="mb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
           Commands
         </button>
         <button class="nav-item" data-tab="interactive">
-          <svg class="mb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
+          <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
           Interactive Menu
         </button>
         <button class="nav-item" data-tab="sticker">
-          <svg class="mb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+          <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
           Sticker Tools
         </button>
         <button class="nav-item" data-tab="audio">
-          <svg class="mb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
           Audio Tools
         </button>
         <button class="nav-item" data-tab="automation">
-          <svg class="mb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 16h.01"/><path d="M16 16h.01"/></svg>
+          <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><path d="M8 16h.01"/><path d="M16 16h.01"/></svg>
           Automation
         </button>
         <button class="nav-item" data-tab="groups">
-          <svg class="mb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           Group Tools
         </button>
         <button class="nav-item" data-tab="api">
-          <svg class="mb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
+          <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3L22 7l-3-3"/></svg>
           API Settings
         </button>
         <button class="nav-item" data-tab="settings">
-          <svg class="mb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           Bot Settings
         </button>
         <button class="nav-item" data-tab="logs">
-          <svg class="mb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h6"/></svg>
+          <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h6"/></svg>
           Logs
         </button>
         <button class="nav-item" data-tab="about">
-          <svg class="mb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+          <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
           About
         </button>
       </nav>
       <div class="sidebar-footer">
-        <div style="font-size:0.78rem;color:#6b7280;">Masuk sebagai: <strong id="currentUserName" style="color:#111827;">—</strong></div>
+        <div style="font-size:0.78rem;color:#64748b;">Masuk sebagai: <strong id="currentUserName" style="color:#0f172a;">—</strong></div>
         <button id="logoutBtn" class="btn btn-outline btn-sm" style="width:100%;">
-          <svg class="mb-icon mb-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+          <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
           Logout
         </button>
       </div>
@@ -198,13 +263,13 @@
       <header class="topbar">
         <div class="topbar-left">
           <button id="menuToggle" class="menu-toggle" aria-label="Menu">
-            <svg class="mb-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           </button>
           <h1 id="topbarTitle" class="topbar-title">Dashboard</h1>
         </div>
         <div class="topbar-right">
-          <span class="badge badge-gray" id="wsBadge">Socket: —</span>
-          <span class="badge badge-red" id="waTopBadge"><span class="dot offline"></span> OFFLINE</span>
+          <span class="badge badge-gray" id="wsBadge">Live: —</span>
+          <span class="badge badge-red" id="waTopBadge"><span class="dot offline"></span> DISCONNECTED</span>
         </div>
       </header>
       <main id="contentArea" class="content"></main>
@@ -214,6 +279,6 @@
   <div id="toastWrap" class="toast-wrap"></div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script type="module" src="/js/dashboard.js"></script>
+  <script type="module" src="/js/dashboard.js?v=2.1"></script>
 </body>
 </html>

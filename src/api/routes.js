@@ -42,9 +42,34 @@ export function createApiRouter({ scheduleRestart }) {
   });
 
   // ---- AUTH ----
-  router.get('/auth/status', (_req, res) => {
+  router.get('/auth/status', (req, res) => {
+    const rawToken = req.cookies?.[SESSION_COOKIE_NAME];
+    let authenticated = false;
+    let user = null;
+    let csrfToken = null;
+    if (rawToken) {
+      try {
+        const tokenHash = hashSessionToken(rawToken);
+        const sess = adminRepo.getSession(tokenHash);
+        if (sess) {
+          authenticated = true;
+          csrfToken = sess.csrf_token;
+          user = {
+            id: sess.user_id,
+            username: sess.username,
+            role: sess.role,
+            mustChangePassword: Boolean(sess.must_change_password),
+          };
+        }
+      } catch {
+        // treat invalid cookie as signed out
+      }
+    }
     res.json({
       ok: true,
+      authenticated,
+      user,
+      csrfToken,
       hasUsers: adminRepo.countUsers() > 0,
       allowRegistration: settingsRepo.getBool('allow_registration', true),
     });
@@ -71,19 +96,20 @@ export function createApiRouter({ scheduleRestart }) {
 
   router.post('/auth/login', loginRateLimiter, async (req, res) => {
     const schema = z.object({
-      username: z.string().trim().min(1).max(60),
-      password: z.string().min(1).max(200),
+      username: z.string().trim().min(1, 'Username wajib diisi.').max(60),
+      password: z.string().min(1, 'Password wajib diisi.').max(200),
       remember: z.boolean().optional(),
     });
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) {
-      return res.status(400).json({ ok: false, error: 'Username dan password wajib diisi.' });
+      const msg = parsed.error.issues?.[0]?.message || 'Username dan password wajib diisi.';
+      return res.status(400).json({ ok: false, error: msg });
     }
     const { username, password, remember } = parsed.data;
     const user = adminRepo.findByUsername(username);
     if (!user || !(await bcrypt.compare(password, user.password_hash))) {
       logger.warn('audit', 'login_failed', `Percobaan login gagal untuk username "${username}"`, null, username, req.ip);
-      return res.status(401).json({ ok: false, error: 'Username atau password salah.' });
+      return res.status(401).json({ ok: false, error: 'Username atau password salah. Pastikan huruf besar/kecil password sesuai.' });
     }
 
     const csrfToken = issueUserSession(req, res, user, Boolean(remember));
@@ -106,7 +132,12 @@ export function createApiRouter({ scheduleRestart }) {
       return res.status(403).json({ ok: false, error: 'Pendaftaran akun baru sedang dinonaktifkan oleh administrator.' });
     }
     const schema = z.object({
-      username: z.string().trim().min(3, 'Username minimal 3 karakter.').max(32, 'Username maksimal 32 karakter.').regex(/^[a-zA-Z0-9_.-]+$/, 'Username hanya boleh huruf, angka, titik, strip, atau underscore.'),
+      username: z
+        .string()
+        .trim()
+        .min(3, 'Username minimal 3 karakter.')
+        .max(48, 'Username maksimal 48 karakter.')
+        .regex(/^[a-zA-Z0-9_.@-]+$/, 'Username hanya boleh huruf, angka, titik, strip, underscore, atau @.'),
       password: z.string().min(8, 'Password minimal 8 karakter.').max(128),
       confirmPassword: z.string().optional(),
       remember: z.boolean().optional(),
