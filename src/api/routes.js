@@ -6,10 +6,10 @@ import {
   blockedRepo, providersRepo, usersRepo,
 } from '../database/repositories.js';
 import {
-  SESSION_COOKIE_NAME, SESSION_TTL_MS, hashSessionToken, getCookieOptions,
+  SESSION_COOKIE_NAME, SESSION_TTL_MS, SESSION_REMEMBER_TTL_MS, hashSessionToken, getCookieOptions,
   requireAuth, requireCsrf,
 } from '../middleware/auth.js';
-import { loginRateLimiter, pairingRateLimiter } from '../middleware/rate-limit.js';
+import { loginRateLimiter, registerRateLimiter, pairingRateLimiter } from '../middleware/rate-limit.js';
 import { randomToken } from '../utils/crypto.js';
 import { imageToSticker, videoToAnimatedSticker, processAudioBuffer, getMediaCapabilities, buildAtempoChain } from '../utils/media-handler.js';
 import { mediaQueue } from '../utils/media-queue.js';
@@ -42,23 +42,17 @@ export function createApiRouter({ scheduleRestart }) {
   });
 
   // ---- AUTH ----
-  router.post('/auth/login', loginRateLimiter, async (req, res) => {
-    const schema = z.object({
-      username: z.string().trim().min(1).max(60),
-      password: z.string().min(1).max(200),
+  router.get('/auth/status', (_req, res) => {
+    res.json({
+      ok: true,
+      hasUsers: adminRepo.countUsers() > 0,
+      allowRegistration: settingsRepo.getBool('allow_registration', true),
     });
-    const parsed = schema.safeParse(req.body);
-    if (!parsed.success) {
-      return res.status(400).json({ ok: false, error: 'Username dan password wajib diisi.' });
-    }
-    const { username, password } = parsed.data;
-    const user = adminRepo.findByUsername(username);
-    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
-      logger.warn('audit', 'login_failed', `Percobaan login gagal untuk username "${username}"`, null, username, req.ip);
-      return res.status(401).json({ ok: false, error: 'Username atau password salah.' });
-    }
+  });
 
+  function issueUserSession(req, res, user, remember = false) {
     adminRepo.pruneExpiredSessions();
+    const ttlMs = remember ? SESSION_REMEMBER_TTL_MS : SESSION_TTL_MS;
     const rawToken = randomToken(32);
     const tokenHash = hashSessionToken(rawToken);
     const csrfToken = randomToken(24);
@@ -68,11 +62,32 @@ export function createApiRouter({ scheduleRestart }) {
       csrfToken,
       ipAddress: req.ip,
       userAgent: req.headers['user-agent'],
-      ttlMs: SESSION_TTL_MS,
+      ttlMs,
     });
     adminRepo.updateLogin(user.id);
-    res.cookie(SESSION_COOKIE_NAME, rawToken, getCookieOptions(req));
-    logger.audit('login_success', `Admin "${user.username}" login ke dashboard.`, user.username, req.ip);
+    res.cookie(SESSION_COOKIE_NAME, rawToken, getCookieOptions(req, ttlMs));
+    return csrfToken;
+  }
+
+  router.post('/auth/login', loginRateLimiter, async (req, res) => {
+    const schema = z.object({
+      username: z.string().trim().min(1).max(60),
+      password: z.string().min(1).max(200),
+      remember: z.boolean().optional(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ ok: false, error: 'Username dan password wajib diisi.' });
+    }
+    const { username, password, remember } = parsed.data;
+    const user = adminRepo.findByUsername(username);
+    if (!user || !(await bcrypt.compare(password, user.password_hash))) {
+      logger.warn('audit', 'login_failed', `Percobaan login gagal untuk username "${username}"`, null, username, req.ip);
+      return res.status(401).json({ ok: false, error: 'Username atau password salah.' });
+    }
+
+    const csrfToken = issueUserSession(req, res, user, Boolean(remember));
+    logger.audit('login_success', `Akun "${user.username}" login ke dashboard.`, user.username, req.ip);
 
     return res.json({
       ok: true,
@@ -82,6 +97,46 @@ export function createApiRouter({ scheduleRestart }) {
         username: user.username,
         role: user.role,
         mustChangePassword: Boolean(user.must_change_password),
+      },
+    });
+  });
+
+  router.post('/auth/register', registerRateLimiter, async (req, res) => {
+    if (!settingsRepo.getBool('allow_registration', true)) {
+      return res.status(403).json({ ok: false, error: 'Pendaftaran akun baru sedang dinonaktifkan oleh administrator.' });
+    }
+    const schema = z.object({
+      username: z.string().trim().min(3, 'Username minimal 3 karakter.').max(32, 'Username maksimal 32 karakter.').regex(/^[a-zA-Z0-9_.-]+$/, 'Username hanya boleh huruf, angka, titik, strip, atau underscore.'),
+      password: z.string().min(8, 'Password minimal 8 karakter.').max(128),
+      confirmPassword: z.string().optional(),
+      remember: z.boolean().optional(),
+    });
+    const parsed = schema.safeParse(req.body);
+    if (!parsed.success) {
+      const msg = parsed.error.issues?.[0]?.message || 'Data pendaftaran tidak valid.';
+      return res.status(400).json({ ok: false, error: msg });
+    }
+    const { username, password, confirmPassword, remember } = parsed.data;
+    if (confirmPassword !== undefined && confirmPassword !== password) {
+      return res.status(400).json({ ok: false, error: 'Konfirmasi password tidak cocok.' });
+    }
+    const existing = adminRepo.findByUsername(username);
+    if (existing) {
+      return res.status(409).json({ ok: false, error: 'Username sudah terdaftar. Silakan pindah ke tab Masuk.' });
+    }
+    const passwordHash = await bcrypt.hash(password, 12);
+    const created = adminRepo.create({ username, passwordHash, role: 'admin', mustChangePassword: 0 });
+    const csrfToken = issueUserSession(req, res, created, Boolean(remember));
+    logger.audit('register_success', `Akun baru "${created.username}" dibuat dan langsung login.`, created.username, req.ip);
+
+    return res.status(201).json({
+      ok: true,
+      csrfToken,
+      user: {
+        id: created.id,
+        username: created.username,
+        role: created.role,
+        mustChangePassword: false,
       },
     });
   });
@@ -460,6 +515,7 @@ export function createApiRouter({ scheduleRestart }) {
       'autoreact_global', 'autoreact_emoji', 'interactive_mode',
       'sticker_packname', 'sticker_author', 'pairing_label', 'timezone',
       'command_cooldown_ms', 'allow_group_commands', 'allow_private_commands',
+      'allow_registration',
     ]);
     const patch = req.body || {};
     const changed = [];

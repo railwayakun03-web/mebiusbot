@@ -10,10 +10,18 @@ export const apiRateLimiter = rateLimit({
 
 export const loginRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 10,
+  max: 15,
   standardHeaders: true,
   legacyHeaders: false,
   message: { ok: false, error: 'Terlalu banyak percobaan login. Tunggu 15 menit.' },
+});
+
+export const registerRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 8,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { ok: false, error: 'Terlalu banyak pendaftaran akun baru dari IP ini. Coba lagi nanti.' },
 });
 
 export const pairingRateLimiter = rateLimit({

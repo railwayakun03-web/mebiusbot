@@ -335,8 +335,17 @@ export const providersRepo = {
 };
 
 export const adminRepo = {
+  countUsers() {
+    return getDb().prepare(`SELECT COUNT(*) AS cnt FROM admin_users`).get().cnt;
+  },
   findByUsername(username) {
     return getDb().prepare(`SELECT * FROM admin_users WHERE username = ?`).get(username);
+  },
+  create({ username, passwordHash, role = 'admin', mustChangePassword = 0 }) {
+    const info = getDb()
+      .prepare(`INSERT INTO admin_users (username, password_hash, role, must_change_password) VALUES (?, ?, ?, ?)`)
+      .run(username, passwordHash, role, mustChangePassword ? 1 : 0);
+    return this.findById(info.lastInsertRowid);
   },
   findById(id) {
     return getDb().prepare(`SELECT id, username, role, must_change_password, created_at, updated_at, last_login_at FROM admin_users WHERE id = ?`).get(id);

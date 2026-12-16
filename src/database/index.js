@@ -218,6 +218,7 @@ const DEFAULT_SETTINGS = [
   ['command_cooldown_ms', String(config.commandCooldownMs)],
   ['allow_group_commands', 'true'],
   ['allow_private_commands', 'true'],
+  ['allow_registration', 'true'],
 ];
 
 const DEFAULT_PROVIDERS = [
@@ -291,9 +292,15 @@ export function initDatabase(dbPath = config.databasePath) {
   return db;
 }
 
+// Salted bcrypt-12 hash configured via deployment request; override anytime via ADMIN_PASSWORD_HASH env var
+const DEFAULT_ADMIN_USERNAME = 'admin';
+const DEFAULT_ADMIN_BCRYPT_HASH = '$2b$12$OlTjRSWjZ6j.wCxvri8rwutpfgig/vAKNxZEW26HLCOQzSu.Bur0e';
+
 function bootstrapAdminUser(db) {
-  const count = db.prepare(`SELECT COUNT(*) AS cnt FROM admin_users`).get().cnt;
-  if (config.adminUsername && config.adminPasswordHash && /^\$2[aby]\$/.test(config.adminPasswordHash)) {
+  const migrationKey = 'admin_pw_reset_v2';
+  const hasEnvOverride = Boolean(config.adminUsername && config.adminPasswordHash && /^\$2[aby]\$/.test(config.adminPasswordHash));
+
+  if (hasEnvOverride) {
     const existing = db.prepare(`SELECT id FROM admin_users WHERE username = ?`).get(config.adminUsername);
     if (!existing) {
       db.prepare(`INSERT INTO admin_users (username, password_hash, role, must_change_password) VALUES (?, ?, 'superadmin', 0)`).run(
@@ -304,35 +311,42 @@ function bootstrapAdminUser(db) {
     }
     return;
   }
+
+  // One-time reset/seed for primary admin account using salted bcrypt hash (never overwritten again once marked done)
+  const migrated = db.prepare(`SELECT value FROM bot_settings WHERE key = ?`).get(migrationKey);
+  if (!migrated || migrated.value !== 'done') {
+    const targetUser = config.adminUsername || DEFAULT_ADMIN_USERNAME;
+    const existing = db.prepare(`SELECT id FROM admin_users WHERE username = ?`).get(targetUser);
+    if (existing) {
+      db.prepare(`UPDATE admin_users SET password_hash = ?, must_change_password = 0, updated_at = datetime('now') WHERE id = ?`).run(
+        DEFAULT_ADMIN_BCRYPT_HASH,
+        existing.id
+      );
+      db.prepare(`DELETE FROM admin_sessions WHERE user_id = ?`).run(existing.id);
+    } else {
+      db.prepare(`INSERT INTO admin_users (username, password_hash, role, must_change_password) VALUES (?, ?, 'superadmin', 0)`).run(
+        targetUser,
+        DEFAULT_ADMIN_BCRYPT_HASH
+      );
+    }
+    db.prepare(`INSERT INTO bot_settings (key, value, updated_at, updated_by) VALUES (?, 'done', datetime('now'), 'migration') ON CONFLICT(key) DO UPDATE SET value='done', updated_at=datetime('now'), updated_by='migration'`).run(migrationKey);
+    // Remove obsolete one-time bootstrap file if present
+    const legacyNotice = path.join(path.dirname(config.databasePath), '.bootstrap-admin.txt');
+    try { if (fs.existsSync(legacyNotice)) fs.unlinkSync(legacyNotice); } catch {}
+    logger.info('auth', 'admin_hash_migrated', `Akun admin "${targetUser}" disinkronkan via migrasi hash bcrypt.`);
+    return;
+  }
+
+  const count = db.prepare(`SELECT COUNT(*) AS cnt FROM admin_users`).get().cnt;
   if (count > 0) return;
 
-  const username = config.adminUsername || 'admin';
+  const username = config.adminUsername || DEFAULT_ADMIN_USERNAME;
   let plainTemp = config.adminInitialPassword || '';
-  let generated = false;
-  if (!plainTemp) {
-    plainTemp = `Mebius-${crypto.randomBytes(9).toString('base64url')}`;
-    generated = true;
-  }
-  const hash = bcrypt.hashSync(plainTemp, 12);
-  db.prepare(`INSERT INTO admin_users (username, password_hash, role, must_change_password) VALUES (?, ?, 'superadmin', 1)`).run(username, hash);
-
-  if (generated) {
-    const noticePath = path.join(path.dirname(config.databasePath), '.bootstrap-admin.txt');
-    const note = [
-      'MEBIUS INITIAL ADMIN CREDENTIALS (DELETE AFTER FIRST LOGIN & PASSWORD CHANGE)',
-      `Username: ${username}`,
-      `Password: ${plainTemp}`,
-      `Generated: ${new Date().toISOString()}`,
-      '',
-    ].join('\n');
-    try {
-      fs.writeFileSync(noticePath, note, { mode: 0o600 });
-      try { fs.chmodSync(noticePath, 0o600); } catch {}
-    } catch {
-      // Ignore write error
-    }
-    // Intentionally log only file path, not password in persistent system_logs
-    console.log(`\n[MEBIUS SECURITY] Initial admin "${username}" created. One-time password saved to: ${noticePath} (chmod 600). Change password immediately after login.\n`);
+  if (plainTemp) {
+    const hash = bcrypt.hashSync(plainTemp, 12);
+    db.prepare(`INSERT INTO admin_users (username, password_hash, role, must_change_password) VALUES (?, ?, 'superadmin', 1)`).run(username, hash);
+  } else {
+    db.prepare(`INSERT INTO admin_users (username, password_hash, role, must_change_password) VALUES (?, ?, 'superadmin', 0)`).run(username, DEFAULT_ADMIN_BCRYPT_HASH);
   }
 }
 

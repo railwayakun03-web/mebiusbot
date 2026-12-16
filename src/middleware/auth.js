@@ -5,6 +5,7 @@ import { logger } from '../utils/logger.js';
 
 export const SESSION_COOKIE_NAME = 'mebius_sid';
 export const SESSION_TTL_MS = 12 * 60 * 60 * 1000; // 12 hours
+export const SESSION_REMEMBER_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 export function hashSessionToken(rawToken) {
   return crypto.createHash('sha256').update(String(rawToken)).digest('hex');
@@ -16,13 +17,13 @@ export function isRequestSecure(req) {
   return proto === 'https';
 }
 
-export function getCookieOptions(req) {
+export function getCookieOptions(req, maxAgeMs = SESSION_TTL_MS) {
   return {
     httpOnly: true,
     sameSite: 'lax',
     secure: isRequestSecure(req),
     path: '/',
-    maxAge: SESSION_TTL_MS,
+    maxAge: maxAgeMs,
   };
 }
 

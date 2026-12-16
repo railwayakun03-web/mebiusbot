@@ -1,4 +1,5 @@
 import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js';
+import { icon } from './icons.js';
 
 const MENU_CATS = [
   { id: 'general', label: 'GENERAL' },
@@ -36,7 +37,7 @@ export async function renderDashboard(el, state) {
     : '<text x="200" y="70" font-size="12" text-anchor="middle" fill="#9ca3af">Belum ada data aktivitas</text>';
 
   el.innerHTML = `
-    ${state.user?.mustChangePassword ? '<div class="alert alert-warn">⚠️ Demi keamanan, segera ganti password bootstrap default Anda di menu <strong>Bot Settings → Ganti Password</strong>.</div>' : ''}
+    ${state.user?.mustChangePassword ? `<div class="alert alert-warn">${icon('alert', 'mb-icon-sm')}<div class="alert-body">Demi keamanan, segera ganti password default Anda di menu <strong>Bot Settings / Ganti Password</strong>.</div></div>` : ''}
     <div class="stat-grid">
       <div class="stat-card accent">
         <div class="label">Live Connection</div>
@@ -105,11 +106,11 @@ export async function renderDashboard(el, state) {
     <div class="panel">
       <div class="panel-head"><h3>Aksi Cepat</h3></div>
       <div class="flex-gap">
-        <button class="btn btn-primary btn-sm" data-goto="connect">🔗 Connect WhatsApp (MEBIUSBT)</button>
-        <button class="btn btn-soft btn-sm" data-goto="commands">⚡ Jelajahi 120 Commands</button>
-        <button class="btn btn-outline btn-sm" data-goto="sticker">🖼️ Buka Sticker Tools</button>
-        <button class="btn btn-outline btn-sm" data-goto="audio">🎵 Buka Audio Tools</button>
-        <button class="btn btn-outline btn-sm" data-goto="api">🔑 Atur API Provider</button>
+        <button class="btn btn-primary btn-sm" data-goto="connect">${icon('link', 'mb-icon-sm')} Connect WhatsApp (MEBIUSBT)</button>
+        <button class="btn btn-soft btn-sm" data-goto="commands">${icon('bolt', 'mb-icon-sm')} Jelajahi 120 Commands</button>
+        <button class="btn btn-outline btn-sm" data-goto="sticker">${icon('image', 'mb-icon-sm')} Buka Sticker Tools</button>
+        <button class="btn btn-outline btn-sm" data-goto="audio">${icon('music', 'mb-icon-sm')} Buka Audio Tools</button>
+        <button class="btn btn-outline btn-sm" data-goto="api">${icon('key', 'mb-icon-sm')} Atur API Provider</button>
       </div>
     </div>
   `;
@@ -148,9 +149,9 @@ WHATSAPP PAIRING
             <div style="font-size:0.8rem;font-weight:700;color:#4b5563;">KODE PAIRING ASLI DARI WHATSAPP:</div>
             <div class="pairing-code-display" id="pairingCodeVal">${ap ? esc(ap.formattedCode || ap.code) : '—'}</div>
             <div class="flex-gap" style="justify-content:center;margin-bottom:10px;">
-              <button type="button" id="copyPairingBtn" class="btn btn-soft btn-sm">📋 Salin Kode</button>
+              <button type="button" id="copyPairingBtn" class="btn btn-soft btn-sm">${icon('copy', 'mb-icon-sm')} Salin Kode</button>
             </div>
-            <div id="pairingNote" class="alert alert-warn" style="text-align:left;font-size:0.8rem;">${ap ? esc(ap.note) : ''}</div>
+            <div id="pairingNote" class="alert alert-warn" style="text-align:left;font-size:0.8rem;"><div class="alert-body">${ap ? esc(ap.note) : ''}</div></div>
           </div>
 
           <div id="pairErrWrap" class="alert alert-error hidden" style="margin-top:14px;text-align:left;"></div>
@@ -174,9 +175,9 @@ WHATSAPP PAIRING
         </table>
 
         <div class="flex-gap mt-12">
-          <button id="btnConnectWa" class="btn btn-outline btn-sm">↻ Connect / QR</button>
+          <button id="btnConnectWa" class="btn btn-outline btn-sm">${icon('refresh', 'mb-icon-sm')} Connect / QR</button>
           <button id="btnDisconnectWa" class="btn btn-soft btn-sm">Disconnect</button>
-          <button id="btnLogoutWa" class="btn btn-danger btn-sm">Logout &amp; Hapus Session</button>
+          <button id="btnLogoutWa" class="btn btn-danger btn-sm">${icon('power', 'mb-icon-sm')} Logout &amp; Hapus Session</button>
         </div>
 
         ${wa.qrDataUrl ? `
@@ -187,13 +188,16 @@ WHATSAPP PAIRING
         ` : ''}
 
         <div class="alert alert-warn mt-12" style="font-size:0.82rem;">
-          <strong>Catatan Penting MEBIUSBT:</strong><br/>
-          MEBIUS mengirimkan permintaan kode kustom <code>MEBIUSBT</code> (8 karakter) melalui parameter resmi Baileys <code>requestPairingCode</code>. Apabila server WhatsApp menolak kode kustom, sistem otomatis meminta kode standar WhatsApp dan menampilkan kode asli dari server (tidak pernah dipalsukan).
-          <ol style="margin:8px 0 0;padding-left:18px;">
-            <li>Buka WhatsApp di HP → <strong>Perangkat Tertaut (Linked Devices)</strong></li>
-            <li>Pilih <strong>Tautkan Perangkat</strong> → <strong>Tautkan dengan nomor telepon</strong></li>
-            <li>Masukkan kode 8 karakter yang tampil di atas</li>
-          </ol>
+          ${icon('info', 'mb-icon-sm')}
+          <div class="alert-body">
+            <strong>Catatan Penting MEBIUSBT:</strong><br/>
+            MEBIUS mengirimkan permintaan kode kustom <code>MEBIUSBT</code> (8 karakter) melalui parameter resmi Baileys <code>requestPairingCode</code>. Apabila server WhatsApp menolak kode kustom, sistem otomatis meminta kode standar WhatsApp dan menampilkan kode asli dari server (tidak pernah dipalsukan).
+            <ol style="margin:8px 0 0;padding-left:18px;">
+              <li>Buka WhatsApp di HP, lalu pilih <strong>Perangkat Tertaut (Linked Devices)</strong></li>
+              <li>Pilih <strong>Tautkan Perangkat</strong>, lalu <strong>Tautkan dengan nomor telepon</strong></li>
+              <li>Masukkan kode 8 karakter yang tampil di atas</li>
+            </ol>
+          </div>
         </div>
       </div>
     </div>
@@ -211,7 +215,8 @@ WHATSAPP PAIRING
       const res = await apiRequest('/api/bot/pair', { method: 'POST', body: { phone } });
       el.querySelector('#pairingResultWrap').classList.remove('hidden');
       el.querySelector('#pairingCodeVal').textContent = res.pairing.formattedCode || res.pairing.code;
-      el.querySelector('#pairingNote').textContent = res.pairing.note;
+      const pn = el.querySelector('#pairingNote .alert-body') || el.querySelector('#pairingNote');
+      if (pn) pn.textContent = res.pairing.note;
       toast('Pairing code resmi diterima dari WhatsApp!', 'ok');
     } catch (err) {
       errWrap.textContent = err.message;
@@ -375,7 +380,7 @@ export async function renderInteractive(el) {
         <div class="field">
           <label for="interMode">Mode Pengiriman Menu</label>
           <select id="interMode" class="select">
-            <option value="auto" ${mode === 'auto' ? 'selected' : ''}>AUTO (Native Flow → List Message → Teks Bernomor)</option>
+            <option value="auto" ${mode === 'auto' ? 'selected' : ''}>AUTO (Native Flow / List Message / Teks Bernomor)</option>
             <option value="native" ${mode === 'native' ? 'selected' : ''}>Native Flow Buttons (Baileys 7.2.3)</option>
             <option value="list" ${mode === 'list' ? 'selected' : ''}>Single-Select List Message</option>
             <option value="text" ${mode === 'text' ? 'selected' : ''}>Teks Bernomor Universal (1–12)</option>
@@ -481,7 +486,7 @@ export async function renderStickerTools(el) {
       });
       out.innerHTML = `<img src="${res.dataUrl}" alt="Sticker" style="max-width:220px;margin-bottom:12px;filter:drop-shadow(0 4px 10px rgba(0,0,0,0.1));" />
         <div class="badge badge-green" style="margin-bottom:10px;">WebP • ${fmtBytes(res.sizeBytes)}</div>
-        <a href="${res.dataUrl}" download="mebius-sticker.webp" class="btn btn-soft btn-sm">⬇ Unduh Sticker .webp</a>`;
+        <a href="${res.dataUrl}" download="mebius-sticker.webp" class="btn btn-soft btn-sm">${icon('download', 'mb-icon-sm')} Unduh Sticker .webp</a>`;
       toast('Sticker WebP berhasil dibuat!', 'ok');
     } catch (err) {
       out.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
@@ -554,7 +559,7 @@ export async function renderAudioTools(el) {
       });
       out.innerHTML = `<audio controls src="${res.dataUrl}" style="width:100%;max-width:340px;margin-bottom:12px;"></audio>
         <div class="badge badge-green" style="margin-bottom:10px;">MP3 • ${fmtBytes(res.sizeBytes)}</div>
-        <a href="${res.dataUrl}" download="mebius-audio.mp3" class="btn btn-soft btn-sm">⬇ Unduh MP3</a>`;
+        <a href="${res.dataUrl}" download="mebius-audio.mp3" class="btn btn-soft btn-sm">${icon('download', 'mb-icon-sm')} Unduh MP3</a>`;
       toast('Audio berhasil diproses!', 'ok');
     } catch (err) {
       out.innerHTML = `<div class="alert alert-error">${esc(err.message)}</div>`;
@@ -737,7 +742,8 @@ export async function renderApiSettings(el, state) {
 
   el.innerHTML = `
     <div class="alert alert-warn" style="font-size:0.84rem;">
-      🔐 Semua API Key dienkripsi dengan <strong>AES-256-GCM</strong> di SQLite dan <strong>tidak pernah dikembalikan dalam bentuk plaintext</strong> ke browser.
+      ${icon('lock', 'mb-icon-sm')}
+      <div class="alert-body">Semua API Key dienkripsi dengan <strong>AES-256-GCM</strong> di SQLite dan <strong>tidak pernah dikembalikan dalam bentuk plaintext</strong> ke browser.</div>
     </div>
     <div class="panel">
       <div class="panel-head"><h3>Konfigurasi API Provider</h3></div>
@@ -818,6 +824,9 @@ export async function renderBotSettings(el, state) {
           <div class="field">
             <label class="switch"><input type="checkbox" name="maintenance_mode" ${settings.maintenance_mode === 'true' ? 'checked' : ''} /> Aktifkan Mode Maintenance</label>
           </div>
+          <div class="field">
+            <label class="switch"><input type="checkbox" name="allow_registration" ${settings.allow_registration !== 'false' ? 'checked' : ''} /> Izinkan pendaftaran akun baru di halaman login</label>
+          </div>
           <div class="field"><label>Alasan Maintenance</label><input class="input" name="maintenance_reason" value="${esc(settings.maintenance_reason || '')}" /></div>
           <button type="submit" class="btn btn-primary btn-sm">Simpan Pengaturan</button>
         </form>
@@ -848,8 +857,8 @@ export async function renderBotSettings(el, state) {
           </div>
           <hr style="border:none;border-top:1px solid #e5e7eb;margin:16px 0;" />
           <div class="flex-gap" style="justify-content:space-between;">
-            <span class="muted" style="font-size:0.84rem;">Restart aman (PM2 auto-recovery)</span>
-            <button id="restartServerBtn" class="btn btn-danger btn-sm">🔄 Restart Bot</button>
+            <span class="muted" style="font-size:0.84rem;">Restart aman (auto-recovery container / PM2)</span>
+            <button id="restartServerBtn" class="btn btn-danger btn-sm">${icon('refresh', 'mb-icon-sm')} Restart Bot</button>
           </div>
         </div>
       </div>
@@ -861,6 +870,7 @@ export async function renderBotSettings(el, state) {
     const fd = new FormData(e.target);
     const body = Object.fromEntries(fd.entries());
     body.maintenance_mode = String(e.target.maintenance_mode.checked);
+    body.allow_registration = String(e.target.allow_registration.checked);
     try {
       await apiRequest('/api/settings', { method: 'PATCH', body });
       toast('Pengaturan bot tersimpan!', 'ok');
@@ -907,7 +917,7 @@ export async function renderLogs(el) {
           <button class="btn btn-outline btn-sm" data-lt="audit">Audit</button>
           <button class="btn btn-outline btn-sm" data-lt="commands">Commands</button>
           <button class="btn btn-outline btn-sm" data-lt="messages">Messages</button>
-          <button class="btn btn-soft btn-sm" id="refreshLogsBtn">↻ Muat Ulang</button>
+          <button class="btn btn-soft btn-sm" id="refreshLogsBtn">${icon('refresh', 'mb-icon-sm')} Muat Ulang</button>
         </div>
       </div>
       <div id="logsContainer" class="table-wrap"></div>
@@ -968,11 +978,11 @@ export function renderAbout(el) {
           <li>Deploy di VPS Linux persisten (bukan serverless).</li>
           <li>Jalankan <code>bash deploy/install-ubuntu22.sh</code>.</li>
           <li>Atur DNS A record ke <strong>IPv4 VPS asli</strong> pada nameserver aktif.</li>
-          <li>Salin <code>.env.example</code> → <code>.env</code> dan isi <code>OWNER_NUMBER</code> &amp; API key.</li>
+          <li>Salin <code>.env.example</code> ke <code>.env</code> dan isi <code>OWNER_NUMBER</code> &amp; API key.</li>
           <li>Jalankan <code>npm run migrate</code> &amp; <code>node scripts/create-admin.js</code>.</li>
           <li>Jalankan via PM2: <code>pm2 start ecosystem.config.cjs && pm2 save</code>.</li>
           <li>Aktifkan Nginx reverse proxy (<code>deploy/nginx-mebius.conf</code>) &amp; Let's Encrypt HTTPS.</li>
-          <li>Buka <code>https://mebiusbot.dpdns.org/dashboard</code> → Connect → Pairing <code>MEBIUSBT</code>.</li>
+          <li>Buka <code>https://mebiusbot.dpdns.org/dashboard</code>, masuk tab Connect, lalu pairing <code>MEBIUSBT</code>.</li>
         </ol>
       </div>
     </div>
