@@ -1,5 +1,5 @@
-import { apiRequest, escapeHtml, toast } from './api.js?v=3.5';
-import { icon } from './icons.js?v=3.5';
+import { apiRequest, escapeHtml, toast } from './api.js?v=3.6';
+import { icon } from './icons.js?v=3.6';
 
 function waFormatToHtml(raw) {
   let s = escapeHtml(String(raw || ''));

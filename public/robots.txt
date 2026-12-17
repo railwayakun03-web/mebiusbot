@@ -1,5 +1,8 @@
 User-agent: *
 Allow: /
+Allow: /favicon.ico
+Allow: /site.webmanifest
+Allow: /assets/
 Disallow: /dashboard
 Disallow: /api/
 Disallow: /connect

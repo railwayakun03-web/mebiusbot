@@ -23,8 +23,9 @@ import {
   downloadWithCobalt,
   fetchFromCobaltResult,
 } from './cobalt-service.js';
+import { downloadWithYtDlp, isYtDlpAvailable } from './ytdlp-service.js';
 
-export { downloadWithCobalt };
+export { downloadWithCobalt, downloadWithYtDlp, isYtDlpAvailable };
 
 export function extractFirstUrl(text) {
   const m = String(text || '').match(/https?:\/\/[^\s<>'"]+/i);
@@ -157,6 +158,10 @@ export async function downloadTikTok(url) {
     const media = await fetchFromCobaltResult(c, fetchMediaBufferChecked, ['video/', 'image/']);
     return { ...media, extraImages: c.extraImages || [], title: 'TikTok Media', author: 'Unknown', provider: `Cobalt v11 (${c.status})` };
   }
+  // 6. Built-in zero-config yt-dlp fallback (bundled directly in MEBIUS Docker image!)
+  try {
+    return await downloadWithYtDlp(url, { audioOnly: false });
+  } catch { /* fall through */ }
   throw new Error('Semua provider TikTok gagal atau video bersifat privat/dibatasi.');
 }
 
@@ -487,7 +492,7 @@ export async function downloadPlatformViaProvider(platformName, domainRegex, url
     } catch { /* fall through */ }
   }
 
-  // Never bypass DRM / private accounts — requires configured real API provider (Cobalt v11 / custom)
+  // Never bypass DRM / private accounts — requires configured real API provider (Cobalt v11 / custom) or built-in yt-dlp
   const cobalt = getCobaltConfig();
   if (cobalt) {
     const res = await downloadWithCobalt(url, options);
@@ -495,6 +500,11 @@ export async function downloadPlatformViaProvider(platformName, domainRegex, url
     const media = await fetchFromCobaltResult(res, fetchMediaBufferChecked, allowed);
     return { ...media, extraImages: res.extraImages || [], filename: res.filename, provider: `Cobalt v11 (${res.status})` };
   }
+  // Built-in zero-config yt-dlp engine (bundled inside MEBIUS Dockerfile — zero 2nd service needed!)
+  try {
+    const ytRes = await downloadWithYtDlp(url, { audioOnly: Boolean(options.audioOnly) });
+    if (ytRes?.buffer?.length) return ytRes;
+  } catch { /* fall through cleanly to custom / honest message */ }
   const custom = providersRepo.getResolved('downloader_custom');
   if (custom && custom.enabled && custom.endpoint_url) {
     const cCheck = await validateSafeHttpUrl(custom.endpoint_url, { resolveDns: false });

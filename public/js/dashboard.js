@@ -1,14 +1,14 @@
-import { apiRequest, setCsrfToken, toast, fmtDuration } from './api.js?v=3.5';
-import { icon } from './icons.js?v=3.5';
+import { apiRequest, setCsrfToken, toast, fmtDuration } from './api.js?v=3.6';
+import { icon } from './icons.js?v=3.6';
 import {
   renderDashboard, renderConnect, renderCommands, renderInteractive,
   renderStickerTools, renderAudioTools, renderAutomation, renderGroups,
   renderApiSettings, renderBotSettings, renderLogs, renderAbout,
-} from './views.js?v=3.5';
-import { renderLayoutStudio } from './layout-studio.js?v=3.5';
-import { renderAllmenuDesigner } from './allmenu-designer.js?v=3.5';
-import { renderTerminal, pushTerminalLine } from './terminal.js?v=3.5';
-import { renderStickerLab, renderDatabaseCenter, renderSecurityCenter, renderApiHealthMonitor } from './overhaul-views.js?v=3.5';
+} from './views.js?v=3.6';
+import { renderLayoutStudio } from './layout-studio.js?v=3.6';
+import { renderAllmenuDesigner } from './allmenu-designer.js?v=3.6';
+import { renderTerminal, pushTerminalLine } from './terminal.js?v=3.6';
+import { renderStickerLab, renderDatabaseCenter, renderSecurityCenter, renderApiHealthMonitor } from './overhaul-views.js?v=3.6';
 
 const TAB_TITLES = {
   dashboard: 'Dashboard',
