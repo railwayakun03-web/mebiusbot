@@ -6,14 +6,15 @@
   <title>MEBIUS Control Panel — Masuk &amp; Dashboard</title>
   <meta name="robots" content="noindex, nofollow" />
   <meta name="theme-color" content="#dc2626" />
-  <link rel="icon" type="image/svg+xml" href="/assets/logo-mebius.svg?v=3.0" />
-  <link rel="stylesheet" href="/css/theme.css?v=3.0" />
-  <link rel="stylesheet" href="/css/dashboard.css?v=3.0" />
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-mebius.svg?v=3.2" />
+  <link rel="stylesheet" href="/css/theme.css?v=3.2" />
+  <link rel="stylesheet" href="/css/dashboard.css?v=3.2" />
+  <link rel="stylesheet" href="/css/liquid-glass.css?v=3.2" />
 </head>
 <body class="dash-body">
   <!-- AUTO-SESSION CHECKING SPLASH (prevents login flash when already signed in) -->
   <div id="authLoadingView" class="auth-loading">
-    <img src="/assets/logo-mebius.svg?v=3.0" width="46" height="46" alt="MEBIUS" />
+    <img src="/assets/logo-mebius.svg?v=3.2" width="46" height="46" alt="MEBIUS" />
     <div class="auth-spinner" aria-hidden="true"></div>
     <span>Memeriksa sesi MEBIUS...</span>
   </div>
@@ -24,7 +25,7 @@
       <!-- Left Brand Showcase (Desktop) -->
       <aside class="auth-brand-panel" aria-label="Tentang MEBIUS">
         <div class="auth-bp-logo">
-          <img src="/assets/logo-mebius.svg?v=3.0" width="38" height="38" alt="MEBIUS" />
+          <img src="/assets/logo-mebius.svg?v=3.2" width="38" height="38" alt="MEBIUS" />
           <span>MEBIUS</span>
         </div>
 
@@ -37,7 +38,7 @@
               <span class="auth-bp-ico">
                 <svg class="mb-icon mb-icon-sm" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
               </span>
-              120 Command terverifikasi dalam 12 kategori
+              121 Command terverifikasi dalam 12 kategori
             </li>
             <li>
               <span class="auth-bp-ico">
@@ -63,7 +64,7 @@
       <div class="login-card">
         <div class="login-head">
           <div class="login-logo-wrap">
-            <img src="/assets/logo-mebius.svg?v=3.0" width="28" height="28" alt="MEBIUS" />
+            <img src="/assets/logo-mebius.svg?v=3.2" width="28" height="28" alt="MEBIUS" />
           </div>
           <div>
             <h1 id="authHeading">Selamat Datang</h1>
@@ -196,7 +197,7 @@
     <div id="sidebarBackdrop" class="sidebar-backdrop"></div>
     <aside id="sidebar" class="sidebar">
       <div class="sidebar-brand">
-        <img src="/assets/logo-mebius.svg?v=3.0" width="34" height="34" alt="MEBIUS" />
+        <img src="/assets/logo-mebius.svg?v=3.2" width="34" height="34" alt="MEBIUS" />
         <div>
           <div class="brand-title">MEBIUS</div>
           <div class="brand-sub">Control Panel v1.0</div>
@@ -225,6 +226,10 @@
         <button class="nav-item" data-tab="layouts">
           <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
           Layout Studio (30)
+        </button>
+        <button class="nav-item" data-tab="allmenu">
+          <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          Allmenu Designer
         </button>
         <button class="nav-item" data-tab="sticker-lab">
           <svg class="mb-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
@@ -312,6 +317,6 @@
   <div id="toastWrap" class="toast-wrap"></div>
 
   <script src="/socket.io/socket.io.js"></script>
-  <script type="module" src="/js/dashboard.js?v=3.0"></script>
+  <script type="module" src="/js/dashboard.js?v=3.2"></script>
 </body>
 </html>

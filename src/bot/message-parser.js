@@ -5,11 +5,12 @@ import { logger } from '../utils/logger.js';
 
 export function unwrapMessageContent(rawMsg) {
   let m = rawMsg;
-  for (let i = 0; i < 4 && m; i++) {
+  for (let i = 0; i < 6 && m; i++) {
     if (m.ephemeralMessage?.message) { m = m.ephemeralMessage.message; continue; }
     if (m.viewOnceMessage?.message) { m = m.viewOnceMessage.message; continue; }
     if (m.viewOnceMessageV2?.message) { m = m.viewOnceMessageV2.message; continue; }
     if (m.documentWithCaptionMessage?.message) { m = m.documentWithCaptionMessage.message; continue; }
+    if (m.audioStickerMessage?.message) { m = m.audioStickerMessage.message; continue; }
     break;
   }
   return m || {};
@@ -37,6 +38,7 @@ export function getMediaInfo(messageContent) {
     fileName: node?.fileName || '',
     fileLength,
     isAnimated: Boolean(node?.isAnimated),
+    hasSound: Boolean(node?.audioMessage || messageContent?.audioStickerMessage),
     isPtt: Boolean(node?.ptt),
     seconds: Number(node?.seconds || 0),
     node,

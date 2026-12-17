@@ -119,41 +119,228 @@ export class CommandRegistry {
     };
   }
 
-  buildFullCatalogText(prefix = '.') {
-    const labels = {
-      general: 'A. GENERAL (1–10)',
-      sticker: 'B. STICKER MAKER (11–20)',
-      audio: 'C. AUDIO PROCESSING (21–30)',
-      image: 'D. IMAGE PROCESSING (31–40)',
-      video: 'E. VIDEO PROCESSING (41–50)',
-      downloader: 'F. DOWNLOADER (51–60)',
-      group: 'G. GROUP MANAGEMENT (61–70)',
-      automation: 'H. AUTOMATION (71–80)',
-      fun: 'I. FUN & ENTERTAINMENT (81–90)',
-      ai: 'J. AI TOOLS (91–100)',
-      utility: 'K. UTILITY (101–110)',
-      owner: 'L. OWNER & SYSTEM (111–120)',
+  buildFullCatalogText(prefix = '.', overrideConfig = null) {
+    const cfg = overrideConfig ? normalizeAllmenuConfig(overrideConfig) : getAllmenuConfig();
+    const catLabels = {
+      general: 'GENERAL',
+      sticker: 'STICKER MAKER',
+      audio: 'AUDIO PROCESSING',
+      image: 'IMAGE PROCESSING',
+      video: 'VIDEO PROCESSING',
+      downloader: 'DOWNLOADER',
+      group: 'GROUP MANAGEMENT',
+      automation: 'AUTOMATION',
+      fun: 'FUN & GAMES',
+      ai: 'AI TOOLS',
+      utility: 'UTILITY',
+      owner: 'OWNER & SYSTEM',
     };
-    const lines = [
-      '╭━━━「 MEBIUS — FULL CATALOG 」━━━╮',
-      `┃ Total Command Aktif: ${this.commands.size}`,
-      `┃ Prefix Saat Ini: ${prefix}`,
-      '╰━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╯',
-      '',
-    ];
-    for (const cat of CATEGORY_ORDER) {
-      const cmds = this.getByCategory(cat);
-      lines.push(`*${labels[cat] || cat.toUpperCase()}*`);
-      for (const c of cmds) {
-        const num = c.order ? `${c.order}. ` : '• ';
-        const tag = c.ownerOnly ? ' [OWNER]' : c.adminOnly ? ' [ADMIN]' : c.needsConfig ? ' [API]' : '';
-        lines.push(`${num}${prefix}${c.name} — ${c.description}${tag}`);
-      }
-      lines.push('');
+    const sepMap = {
+      line: '────────────────────',
+      double: '════════════════════',
+      dot: '· · · · · · · · · ·',
+      space: '',
+    };
+    const sep = sepMap[cfg.groupSeparator] ?? sepMap.line;
+    const enabled = Array.isArray(cfg.enabledCategories) && cfg.enabledCategories.length
+      ? CATEGORY_ORDER.filter((c) => cfg.enabledCategories.includes(c))
+      : CATEGORY_ORDER;
+
+    const totalVisible = enabled.reduce((acc, c) => acc + this.getByCategory(c).length, 0);
+    const title = String(cfg.headerTitle || 'MEBIUS COMMAND CENTER').trim();
+    const footer = String(cfg.footerText || `Ketik {prefix}help <cmd> untuk detail • BimzOfficial`).replace(/\{prefix\}/g, prefix);
+
+    const badgeOf = (c) => {
+      if (!cfg.showBadges) return '';
+      if (c.ownerOnly) return ' [O]';
+      if (c.adminOnly) return ' [A]';
+      if (c.needsConfig) return ' [API]';
+      return '';
+    };
+    const aliasOf = (c) => {
+      if (!cfg.showAliases || !c.aliases?.length) return '';
+      return ` (${c.aliases.slice(0, 2).join(', ')})`;
+    };
+    const padRight = (str, len) => str.length >= len ? str : str + ' '.repeat(len - str.length);
+
+    const lines = [];
+    // Clean header matching chosen preset
+    if (cfg.style === 'box_grid') {
+      lines.push(`╭━━━「 *${title}* 」━━━╮`);
+      lines.push(`┃ Prefix: *${prefix}*  •  Total: *${totalVisible}* cmd`);
+      lines.push(`┃ Kategori: *${enabled.length}*  •  Style: Box Grid`);
+      lines.push(`╰━━━━━━━━━━━━━━━━━━━━━━━━━╯`);
+    } else if (cfg.style === 'cyber_index') {
+      lines.push(`◢◤ *${title}* ◥◣`);
+      lines.push(`\`[PREFIX:${prefix}] [CMD:${totalVisible}] [CAT:${enabled.length}]\``);
+    } else if (cfg.style === 'compact_one_line') {
+      lines.push(`*${title}* (${totalVisible} cmd · prefix \`${prefix}\`)`);
+    } else if (cfg.style === 'minimal_list') {
+      lines.push(`*${title}*`);
+      lines.push(`_${totalVisible} commands • Prefix ${prefix}_`);
+    } else if (cfg.style === 'numbered_table') {
+      lines.push(`*${title}*`);
+      lines.push(`Prefix: \`${prefix}\` | Total: *${totalVisible}* | Kategori: *${enabled.length}*`);
+      lines.push('══════════════════════════');
+    } else {
+      // tree_clean (default — super neat, zero clutter!)
+      lines.push(`┌──「 *${title}* 」`);
+      lines.push(`│ Prefix : \`${prefix}\``);
+      lines.push(`│ Total  : *${totalVisible}* command (${enabled.length} kategori)`);
+      lines.push(`└──────────────────────`);
     }
-    lines.push(`Ketik *${prefix}help <command>* untuk detail penggunaan. Developer: BimzOfficial.`);
+
+    lines.push('');
+
+    enabled.forEach((cat, idx) => {
+      const cmds = this.getByCategory(cat);
+      if (!cmds.length) return;
+      const label = catLabels[cat] || cat.toUpperCase();
+      const catNum = String(idx + 1).padStart(2, '0');
+
+      if (cfg.style === 'box_grid') {
+        lines.push(`╭─ *${catNum}. ${label}* (${cmds.length})`);
+        if (cfg.showDescriptions) {
+          for (const c of cmds) {
+            lines.push(`│ • *${prefix}${c.name}*${aliasOf(c)}${badgeOf(c)}`);
+            lines.push(`│   _${c.description}_`);
+          }
+        } else {
+          for (let i = 0; i < cmds.length; i += 2) {
+            const left = `${prefix}${cmds[i].name}${badgeOf(cmds[i])}`;
+            const right = cmds[i + 1] ? `${prefix}${cmds[i + 1].name}${badgeOf(cmds[i + 1])}` : '';
+            lines.push(right ? `│ \`${padRight(left, 14)}\`  \`${right}\`` : `│ \`${left}\``);
+          }
+        }
+        lines.push(`╰────────────────────`);
+      } else if (cfg.style === 'compact_one_line') {
+        const joined = cmds.map((c) => `${prefix}${c.name}${badgeOf(c)}`).join(' · ');
+        lines.push(`*${label}* (${cmds.length}): ${joined}`);
+      } else if (cfg.style === 'cyber_index') {
+        lines.push(`// *${catNum} ${label}* [${cmds.length}]`);
+        if (cfg.showDescriptions) {
+          for (const c of cmds) {
+            lines.push(`› \`${prefix}${c.name}\`${aliasOf(c)}${badgeOf(c)} — ${c.description}`);
+          }
+        } else {
+          lines.push(`› ${cmds.map((c) => `\`${prefix}${c.name}\`${badgeOf(c)}`).join('  ')}`);
+        }
+      } else if (cfg.style === 'minimal_list') {
+        lines.push(`*${label}* · _${cmds.length}_`);
+        if (cfg.showDescriptions) {
+          for (const c of cmds) {
+            lines.push(`  • ${prefix}${c.name}${aliasOf(c)}${badgeOf(c)} — _${c.description}_`);
+          }
+        } else {
+          lines.push(`  ${cmds.map((c) => `${prefix}${c.name}${badgeOf(c)}`).join('  ·  ')}`);
+        }
+      } else if (cfg.style === 'numbered_table') {
+        lines.push(`*[${catNum}] ${label}* (${cmds.length})`);
+        for (const c of cmds) {
+          const n = String(c.order || '•').padStart(3, ' ');
+          const cmdLabel = `${prefix}${c.name}${badgeOf(c)}`;
+          if (cfg.showDescriptions) {
+            lines.push(`\`${n}.\` *${cmdLabel}*${aliasOf(c)} — ${c.description}`);
+          } else {
+            lines.push(`\`${n}.\` ${cmdLabel}${aliasOf(c)}`);
+          }
+        }
+      } else {
+        // tree_clean (default!)
+        lines.push(`┌─ *${catNum}. ${label}* (${cmds.length})`);
+        if (cfg.showDescriptions) {
+          cmds.forEach((c, i) => {
+            const branch = i === cmds.length - 1 ? '└' : '├';
+            lines.push(`${branch}─ *${prefix}${c.name}*${aliasOf(c)}${badgeOf(c)} — _${c.description}_`);
+          });
+        } else {
+          for (let i = 0; i < cmds.length; i += 2) {
+            const isLast = i + 2 >= cmds.length;
+            const branch = isLast ? '└' : '├';
+            const left = `${prefix}${cmds[i].name}${badgeOf(cmds[i])}`;
+            const right = cmds[i + 1] ? `${prefix}${cmds[i + 1].name}${badgeOf(cmds[i + 1])}` : '';
+            lines.push(right ? `${branch}─ ${padRight(left, 15)} ${right}` : `${branch}─ ${left}`);
+          }
+        }
+      }
+
+      if (idx < enabled.length - 1) {
+        if (sep && cfg.style !== 'box_grid' && cfg.style !== 'compact_one_line') {
+          lines.push(sep);
+        } else {
+          lines.push('');
+        }
+      }
+    });
+
+    lines.push('');
+    if (cfg.showBadges) {
+      lines.push('_Ket: [O] Owner • [A] Admin • [API] Butuh API Key_');
+    }
+    lines.push(footer);
     return lines.join('\n');
   }
+}
+
+export const ALLMENU_STYLES = [
+  { id: 'tree_clean', label: 'Tree Clean (Rapi 2-Kolom)', desc: 'Struktur pohon Unicode 2 kolom — tidak berantakan di layar HP.' },
+  { id: 'box_grid', label: 'Box Grid (Kotak Rounded)', desc: 'Kotak rapi per kategori dengan monospace grid 2 kolom.' },
+  { id: 'minimal_list', label: 'Minimal List (Apple Style)', desc: 'Sangat bersih, spasi lega, mudah dipindai sekilas.' },
+  { id: 'numbered_table', label: 'Numbered Table (Indeks #)', desc: 'Daftar bernomor 001–121 lurus dan terstruktur.' },
+  { id: 'cyber_index', label: 'Cyber Index (Tech)', desc: 'Header // kategori dengan command monospace rapi.' },
+  { id: 'compact_one_line', label: 'Compact (Super Ringkas)', desc: 'Semua 121 command muat setengah layar WhatsApp.' },
+];
+
+export const DEFAULT_ALLMENU_CONFIG = {
+  style: 'tree_clean',
+  showDescriptions: false,
+  showAliases: false,
+  showBadges: true,
+  groupSeparator: 'space',
+  headerTitle: 'MEBIUS COMMAND CENTER',
+  footerText: 'Ketik {prefix}help <cmd> untuk detail • BimzOfficial',
+  enabledCategories: [],
+};
+
+export function normalizeAllmenuConfig(raw = {}) {
+  const validStyles = ALLMENU_STYLES.map((s) => s.id);
+  const validSeps = ['line', 'double', 'dot', 'space'];
+  return {
+    style: validStyles.includes(raw.style) ? raw.style : DEFAULT_ALLMENU_CONFIG.style,
+    showDescriptions: Boolean(raw.showDescriptions),
+    showAliases: Boolean(raw.showAliases),
+    showBadges: raw.showBadges !== undefined ? Boolean(raw.showBadges) : true,
+    groupSeparator: validSeps.includes(raw.groupSeparator) ? raw.groupSeparator : 'space',
+    headerTitle: String(raw.headerTitle || DEFAULT_ALLMENU_CONFIG.headerTitle).trim().slice(0, 60),
+    footerText: String(raw.footerText || DEFAULT_ALLMENU_CONFIG.footerText).trim().slice(0, 140),
+    enabledCategories: Array.isArray(raw.enabledCategories)
+      ? raw.enabledCategories.filter((c) => CATEGORY_ORDER.includes(c))
+      : [],
+  };
+}
+
+let _settingsRepoRef = null;
+export function attachSettingsRepoForAllmenu(repo) {
+  _settingsRepoRef = repo;
+}
+
+export function getAllmenuConfig() {
+  try {
+    if (!_settingsRepoRef) return { ...DEFAULT_ALLMENU_CONFIG };
+    const raw = _settingsRepoRef.get('allmenu_config', '');
+    if (!raw) return { ...DEFAULT_ALLMENU_CONFIG };
+    return normalizeAllmenuConfig(JSON.parse(raw));
+  } catch {
+    return { ...DEFAULT_ALLMENU_CONFIG };
+  }
+}
+
+export function saveAllmenuConfig(patch = {}, actor = 'admin') {
+  const next = normalizeAllmenuConfig({ ...getAllmenuConfig(), ...patch });
+  if (_settingsRepoRef) {
+    _settingsRepoRef.set('allmenu_config', JSON.stringify(next), actor);
+  }
+  return next;
 }
 
 export const registry = new CommandRegistry();

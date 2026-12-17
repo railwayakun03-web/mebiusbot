@@ -1,5 +1,5 @@
-import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js?v=3.0';
-import { icon } from './icons.js?v=3.0';
+import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js?v=3.2';
+import { icon } from './icons.js?v=3.2';
 
 const MENU_CATS = [
   { id: 'general', label: 'GENERAL' },
@@ -738,40 +738,236 @@ export async function renderGroups(el, state) {
 }
 
 export async function renderApiSettings(el, state) {
-  const { providers } = await apiRequest('/api/providers');
+  const [{ providers }, modelsData, aiCfgRes] = await Promise.all([
+    apiRequest('/api/providers'),
+    apiRequest('/api/ai/models').catch(() => ({ gemini: [], presets: {} })),
+    apiRequest('/api/ai/config').catch(() => ({ config: {} })),
+  ]);
+  const geminiModels = modelsData.gemini || [];
+  const presets = modelsData.presets || {};
+  const aiCfg = aiCfgRes.config || {};
+  const geminiProv = providers.find((p) => p.provider_name === 'gemini') || { model: 'gemini-4-hydrogen' };
+  const gens = ['Gemini 4', 'Gemini 3.x', 'Gemini 2.5', 'Gemini 2.0'];
 
   el.innerHTML = `
     <div class="alert alert-warn" style="font-size:0.84rem;">
       ${icon('lock', 'mb-icon-sm')}
-      <div class="alert-body">Semua API Key dienkripsi dengan <strong>AES-256-GCM</strong> di SQLite dan <strong>tidak pernah dikembalikan dalam bentuk plaintext</strong> ke browser.</div>
+      <div class="alert-body">Semua API Key dienkripsi dengan <strong>AES-256-GCM</strong> di SQLite dan <strong>tidak pernah dikembalikan dalam bentuk plaintext</strong> ke browser. Semua daftar model Gemini di bawah adalah model API nyata Google (2.0 &rarr; 4.x).</div>
     </div>
+
+    <!-- REAL AI MODEL STUDIO & GEMINI 2.0 → 4 PICKER -->
+    <div class="panel" style="margin-bottom:16px;">
+      <div class="panel-header">
+        <div>
+          <h2>AI Engine &amp; Gemini Model Studio (Nyata 2.0 &rarr; 4)</h2>
+          <p class="muted" style="font-size:0.82rem;margin:2px 0 0;">Pilih provider aktif, model nyata, level thinking (Gemini 4), atau tarik daftar model live langsung dari API key Anda.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" id="aiCfgSaveBtn">${icon('check', 'mb-icon-sm')} Simpan Konfigurasi AI</button>
+      </div>
+
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="field" style="margin-bottom:0;">
+          <label>Provider AI Utama (Default Bot)</label>
+          <select id="aiPrefProvider" class="input">
+            <option value="" ${!aiCfg.preferredProvider ? 'selected' : ''}>Auto (prioritas yang aktif &amp; punya key)</option>
+            <option value="gemini" ${aiCfg.preferredProvider === 'gemini' ? 'selected' : ''}>Google Gemini (2.0 &ndash; 4)</option>
+            <option value="openai" ${aiCfg.preferredProvider === 'openai' ? 'selected' : ''}>OpenAI (GPT)</option>
+            <option value="groq" ${aiCfg.preferredProvider === 'groq' ? 'selected' : ''}>Groq Cloud</option>
+            <option value="openrouter" ${aiCfg.preferredProvider === 'openrouter' ? 'selected' : ''}>OpenRouter</option>
+            <option value="ollama" ${aiCfg.preferredProvider === 'ollama' ? 'selected' : ''}>Ollama (Self-Hosted)</option>
+            <option value="custom_ai" ${aiCfg.preferredProvider === 'custom_ai' ? 'selected' : ''}>Custom OpenAI-Compatible</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Thinking Level (khusus Gemini 4)</label>
+          <select id="aiThinkingLevel" class="input">
+            <option value="low" ${aiCfg.thinkingLevel === 'low' ? 'selected' : ''}>Low (Paling Cepat)</option>
+            <option value="medium" ${!aiCfg.thinkingLevel || aiCfg.thinkingLevel === 'medium' ? 'selected' : ''}>Medium (Rekomendasi Seimbang)</option>
+            <option value="high" ${aiCfg.thinkingLevel === 'high' ? 'selected' : ''}>High (Reasoning Dalam)</option>
+            <option value="xhigh" ${aiCfg.thinkingLevel === 'xhigh' ? 'selected' : ''}>XHigh (Neon / Hydrogen)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row" style="margin-bottom:12px;">
+        <div class="field" style="margin-bottom:0;">
+          <label>Temperature (0.0 &ndash; 2.0)</label>
+          <input id="aiTemp" type="number" step="0.1" min="0" max="2" class="input" value="${esc(String(aiCfg.temperature ?? 0.7))}" />
+        </div>
+        <div class="field" style="margin-bottom:0;">
+          <label>Max Output Tokens</label>
+          <input id="aiMaxTokens" type="number" min="64" max="8192" class="input" value="${esc(String(aiCfg.maxTokens ?? 900))}" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>System Prompt Bot (.ai / .ask / dsb.)</label>
+        <textarea id="aiSysPrompt" class="textarea" rows="2" style="min-height:64px;">${esc(aiCfg.systemPrompt || '')}</textarea>
+      </div>
+
+      <!-- GEMINI 2.0 -> 4 REAL MODEL CARDS -->
+      <div style="border-top:1px solid #e2e8f0;padding-top:14px;margin-top:6px;">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+          <div>
+            <strong style="font-size:0.9rem;">Katalog Model Resmi Google Gemini (${geminiModels.length} model nyata)</strong>
+            <div class="muted" style="font-size:0.76rem;">Klik model untuk memilih &middot; Model aktif Gemini saat ini: <code id="activeGeminiLbl">${esc(geminiProv.model || 'gemini-4-hydrogen')}</code></div>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline btn-sm" id="fetchLiveGeminiBtn">${icon('refresh', 'mb-icon-sm')} Ambil Live dari API Key</button>
+          </div>
+        </div>
+
+        <div id="liveModelsBox" class="alert alert-info hidden" style="font-size:0.78rem;margin-bottom:10px;"></div>
+
+        ${gens.map((gen) => {
+          const list = geminiModels.filter((m) => m.gen === gen);
+          if (!list.length) return '';
+          return `
+            <div style="margin-bottom:12px;">
+              <div style="font-size:0.72rem;font-weight:800;color:#64748b;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px;">${esc(gen)}</div>
+              <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(248px,1fr));gap:8px;">
+                ${list.map((m) => {
+                  const selected = (geminiProv.model || '') === m.id;
+                  const badgeCls = m.status === 'GA' ? 'badge-green' : m.status === 'Shut down' ? 'badge-red' : m.status.startsWith('Deprecated') ? 'badge-amber' : 'badge-gray';
+                  return `
+                    <button type="button" class="gm-card" data-pick-gemini="${esc(m.id)}"
+                      style="text-align:left;padding:10px 12px;border-radius:12px;border:1.5px solid ${selected ? '#dc2626' : '#e2e8f0'};background:${selected ? '#fef2f2' : '#fff'};cursor:pointer;">
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
+                        <strong style="font-size:0.81rem;color:${selected ? '#991b1b' : '#0f172a'};">${esc(m.label)}</strong>
+                        <span class="badge ${badgeCls}" style="font-size:0.62rem;padding:2px 6px;">${esc(m.status)}</span>
+                      </div>
+                      <div class="mono" style="font-size:0.7rem;color:#475569;margin-bottom:2px;">${esc(m.id)}</div>
+                      <div style="font-size:0.71rem;color:#64748b;line-height:1.35;">${m.freeTier ? 'Free & Paid · ' : 'Paid · '}${esc(m.note)}</div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+
+        <!-- REAL PROMPT TESTER -->
+        <div style="margin-top:14px;padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+          <div style="font-size:0.78rem;font-weight:800;color:#334155;margin-bottom:6px;">Uji Respons Model AI Secara Nyata</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="aiTestPrompt" class="input" style="flex:1;min-width:200px;" value="Sebutkan dalam 1 kalimat bahwa koneksi model AI berhasil." />
+            <button type="button" class="btn btn-primary btn-sm" id="aiTestRunBtn">${icon('bolt', 'mb-icon-sm')} Test Prompt</button>
+          </div>
+          <div id="aiTestOut" class="hidden" style="margin-top:10px;font-size:0.82rem;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #e2e8f0;white-space:pre-wrap;"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="panel">
       <div class="panel-head"><h3>Konfigurasi API Provider</h3></div>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Provider</th><th>Kategori</th><th>Endpoint / Model</th><th>API Key (Masked)</th><th>Status</th><th>Aksi</th></tr></thead>
           <tbody>
-            ${providers.map((p) => `<tr>
-              <td><strong>${esc(p.display_name)}</strong><br><small class="muted mono">${esc(p.provider_name)}</small></td>
-              <td><span class="badge badge-gray">${esc(p.service_type)}</span></td>
-              <td>
-                <input class="input mono" style="font-size:0.78rem;padding:6px 8px;margin-bottom:4px;" data-ep="${esc(p.provider_name)}" value="${esc(p.endpoint_url || '')}" placeholder="Endpoint URL" />
-                ${p.service_type === 'ai' ? `<input class="input mono" style="font-size:0.78rem;padding:6px 8px;" data-model="${esc(p.provider_name)}" value="${esc(p.model || '')}" placeholder="Model" />` : ''}
-              </td>
-              <td>
-                <input class="input mono" type="password" style="font-size:0.78rem;padding:6px 8px;" data-key="${esc(p.provider_name)}" placeholder="${p.has_key ? 'Tersimpan: ' + esc(p.key_preview) : 'Belum diisi'}" />
-              </td>
-              <td>
-                <span class="badge ${p.last_status === 'ok' || p.last_status === 'configured' ? 'badge-green' : p.last_status === 'error' ? 'badge-red' : 'badge-amber'}">${esc(p.last_status)}</span>
-                <label class="switch mt-12" style="font-size:0.76rem;"><input type="checkbox" data-en="${esc(p.provider_name)}" ${p.enabled ? 'checked' : ''} /> Aktif</label>
-              </td>
-              <td><button class="btn btn-primary btn-sm" data-save="${esc(p.provider_name)}">Simpan</button></td>
-            </tr>`).join('')}
+            ${providers.map((p) => {
+              const pList = presets[p.provider_name] || [];
+              return `<tr>
+                <td><strong>${esc(p.display_name)}</strong><br><small class="muted mono">${esc(p.provider_name)}</small></td>
+                <td><span class="badge badge-gray">${esc(p.service_type)}</span></td>
+                <td>
+                  <input class="input mono" style="font-size:0.78rem;padding:6px 8px;margin-bottom:4px;" data-ep="${esc(p.provider_name)}" value="${esc(p.endpoint_url || '')}" placeholder="Endpoint URL" />
+                  ${p.service_type === 'ai' ? `
+                    <input list="dl-${esc(p.provider_name)}" class="input mono" style="font-size:0.78rem;padding:6px 8px;" data-model="${esc(p.provider_name)}" value="${esc(p.model || '')}" placeholder="Model ID (ketik bebas atau pilih)" />
+                    ${pList.length ? `<datalist id="dl-${esc(p.provider_name)}">${pList.map((m) => `<option value="${esc(m.id)}">${esc(m.label)} (${esc(m.status)})</option>`).join('')}</datalist>` : ''}
+                  ` : ''}
+                </td>
+                <td>
+                  <input class="input mono" type="password" style="font-size:0.78rem;padding:6px 8px;" data-key="${esc(p.provider_name)}" placeholder="${p.has_key ? 'Tersimpan: ' + esc(p.key_preview) : 'Belum diisi'}" />
+                </td>
+                <td>
+                  <span class="badge ${p.last_status === 'ok' || p.last_status === 'configured' ? 'badge-green' : p.last_status === 'error' ? 'badge-red' : 'badge-amber'}">${esc(p.last_status)}</span>
+                  <label class="switch mt-12" style="font-size:0.76rem;"><input type="checkbox" data-en="${esc(p.provider_name)}" ${p.enabled ? 'checked' : ''} /> Aktif</label>
+                </td>
+                <td><button class="btn btn-primary btn-sm" data-save="${esc(p.provider_name)}">Simpan</button></td>
+              </tr>`;
+            }).join('')}
           </tbody>
         </table>
       </div>
     </div>
   `;
+
+  // Save global AI config
+  el.querySelector('#aiCfgSaveBtn').addEventListener('click', async () => {
+    try {
+      await apiRequest('/api/ai/config', {
+        method: 'POST',
+        body: {
+          preferredProvider: el.querySelector('#aiPrefProvider').value,
+          thinkingLevel: el.querySelector('#aiThinkingLevel').value,
+          temperature: Number(el.querySelector('#aiTemp').value),
+          maxTokens: Number(el.querySelector('#aiMaxTokens').value),
+          systemPrompt: el.querySelector('#aiSysPrompt').value,
+        },
+      });
+      toast('Konfigurasi AI global tersimpan!', 'ok');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  // Click any Gemini 2.0-4 card to select & save directly to DB
+  el.querySelectorAll('[data-pick-gemini]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const modelId = btn.dataset.pickGemini;
+      const modelInput = el.querySelector('[data-model="gemini"]');
+      if (modelInput) modelInput.value = modelId;
+      el.querySelector('#activeGeminiLbl').textContent = modelId;
+      el.querySelectorAll('[data-pick-gemini]').forEach((b) => {
+        const active = b.dataset.pickGemini === modelId;
+        b.style.borderColor = active ? '#dc2626' : '#e2e8f0';
+        b.style.background = active ? '#fef2f2' : '#fff';
+      });
+      try {
+        await apiRequest('/api/providers/gemini', { method: 'PATCH', body: { model: modelId } });
+        toast(`Model Gemini aktif diubah ke "${modelId}"!`, 'ok');
+      } catch (err) { toast(err.message, 'error'); }
+    });
+  });
+
+  // Fetch live models from Google Gemini API key
+  el.querySelector('#fetchLiveGeminiBtn').addEventListener('click', async () => {
+    const box = el.querySelector('#liveModelsBox');
+    const btn = el.querySelector('#fetchLiveGeminiBtn');
+    btn.disabled = true;
+    try {
+      const res = await apiRequest('/api/providers/gemini/models', { method: 'POST' });
+      const dl = el.querySelector('#dl-gemini');
+      if (dl && res.models?.length) {
+        dl.innerHTML = res.models.map((m) => `<option value="${esc(m.id)}">${esc(m.label)}</option>`).join('');
+      }
+      box.className = 'alert alert-success';
+      box.innerHTML = `<div class="alert-body">Berhasil menarik <strong>${res.models.length}</strong> model live langsung dari Google Gemini API! Contoh: <code>${res.models.slice(0, 6).map((m) => esc(m.id)).join('</code>, <code>')}</code></div>`;
+      toast(`${res.models.length} model live berhasil diambil dari Google API!`, 'ok');
+    } catch (err) {
+      box.className = 'alert alert-error';
+      box.innerHTML = `<div class="alert-body">${esc(err.message)}</div>`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  // Live prompt test
+  el.querySelector('#aiTestRunBtn').addEventListener('click', async () => {
+    const outBox = el.querySelector('#aiTestOut');
+    const btn = el.querySelector('#aiTestRunBtn');
+    btn.disabled = true;
+    outBox.classList.remove('hidden');
+    outBox.textContent = 'Mengirim prompt nyata ke provider AI...';
+    try {
+      const prompt = el.querySelector('#aiTestPrompt').value.trim();
+      const res = await apiRequest('/api/ai/test', { method: 'POST', body: { prompt } });
+      outBox.textContent = `PASS (${res.provider} · model: ${res.reportedModel || res.model} · ${res.latencyMs} ms)\n\n${res.text}`;
+      toast(`Tes AI berhasil (${res.latencyMs} ms)!`, 'ok');
+    } catch (err) {
+      outBox.textContent = `GAGAL / NEEDS CONFIG:\n${err.message}`;
+    } finally {
+      btn.disabled = false;
+    }
+  });
 
   el.querySelectorAll('[data-save]').forEach((btn) => {
     btn.addEventListener('click', async () => {
@@ -781,7 +977,7 @@ export async function renderApiSettings(el, state) {
         enabled: Boolean(el.querySelector(`[data-en="${name}"]`)?.checked),
       };
       const modelEl = el.querySelector(`[data-model="${name}"]`);
-      if (modelEl) body.model = modelEl.value;
+      if (modelEl) body.model = modelEl.value.trim();
       const keyEl = el.querySelector(`[data-key="${name}"]`);
       if (keyEl && keyEl.value.trim()) body.api_key = keyEl.value.trim();
       try {

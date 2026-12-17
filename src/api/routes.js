@@ -2,6 +2,7 @@ import express from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
 import fs from 'fs';
+import path from 'path';
 import { getDb } from '../database/index.js';
 import {
   adminRepo, settingsRepo, statsRepo, logsRepo, groupsRepo, autoRepliesRepo,
@@ -21,13 +22,22 @@ import {
   saveLayout, resetBuiltinLayout, deleteCustomLayout, renderWhatsAppMessage,
   exportLayoutsConfig, importLayoutsConfig,
 } from '../services/layout-engine.js';
-import { listActiveSaSessions, buildSoundStickerMedia } from '../services/sound-sticker-service.js';
+import { listActiveSaSessions, buildNativeSoundSticker } from '../services/sound-sticker-service.js';
 import { probeProviderHealth, listApiLogs } from '../services/api-registry.js';
+import {
+  GEMINI_MODELS, PROVIDER_MODEL_PRESETS, getAiConfig, saveAiConfig,
+  fetchLiveProviderModels, runAiPrompt,
+} from '../services/ai-service.js';
 import { runDirectCommand } from '../bot/message-handler.js';
-import { registry } from '../bot/command-handler.js';
+import {
+  registry, CATEGORY_ORDER, ALLMENU_STYLES, attachSettingsRepoForAllmenu,
+  getAllmenuConfig, saveAllmenuConfig,
+} from '../bot/command-handler.js';
 import { botManager } from '../bot/connection.js';
 import { config } from '../config.js';
 import { logger } from '../utils/logger.js';
+
+attachSettingsRepoForAllmenu(settingsRepo);
 import { isSafeRegex, clamp } from '../utils/helpers.js';
 
 export function createApiRouter({ scheduleRestart }) {
@@ -743,28 +753,133 @@ export function createApiRouter({ scheduleRestart }) {
     res.json({ ok: true, sessions: listActiveSaSessions() });
   });
 
-  router.post('/tools/sound-sticker', async (req, res) => {
+  router.post('/tools/sound-sticker', express.json({ limit: '25mb' }), async (req, res) => {
     try {
-      const { mediaBase64, mediaType = 'image', audioBase64 = null } = req.body || {};
-      if (!mediaBase64) return res.status(400).json({ ok: false, error: 'Media (foto/video) wajib diunggah.' });
+      const { mediaBase64, mediaType = 'image', audioBase64 = null, durationSec = 10 } = req.body || {};
+      if (!mediaBase64) return res.status(400).json({ ok: false, error: 'Media (foto/video/stiker) wajib diunggah.' });
       const mediaBuffer = Buffer.from(String(mediaBase64).replace(/^data:[^;]+;base64,/, ''), 'base64');
       const audioBuffer = audioBase64
         ? Buffer.from(String(audioBase64).replace(/^data:[^;]+;base64,/, ''), 'base64')
         : null;
-      const result = await buildSoundStickerMedia({
+      const result = await buildNativeSoundSticker({
         mediaBuffer,
-        mediaType: mediaType === 'video' ? 'video' : 'image',
+        mediaType: ['video', 'sticker'].includes(mediaType) ? mediaType : 'image',
         audioBuffer,
+        maxDurationSec: Number(durationSec) || 10,
       });
+      statsRepo.increment('stickers_created', 1);
       res.json({
         ok: true,
-        mime: result.mime,
-        sizeBytes: result.sizeBytes,
-        note: 'Format stiker WebP standar tidak mendukung audio tertanam. Output dihasilkan sebagai MP4 H.264/AAC yang kompatibel penuh di WhatsApp.',
-        dataUrl: `data:video/mp4;base64,${result.buffer.toString('base64')}`,
+        mode: 'native_whatsapp_sound_sticker',
+        animated: result.animated,
+        hasSound: result.hasSound,
+        stickerMime: result.stickerMime,
+        stickerBytes: result.stickerBytes,
+        stickerDataUrl: `data:image/webp;base64,${result.stickerBuffer.toString('base64')}`,
+        soundMime: result.soundMime,
+        soundBytes: result.soundBytes,
+        soundBitrate: result.soundBitrate,
+        soundDuration: result.soundDuration,
+        soundDataUrl: result.soundBuffer
+          ? `data:audio/ogg;base64,${result.soundBuffer.toString('base64')}`
+          : null,
+        validation: result.validation,
+        protocolNote: result.hasSound
+          ? 'Valid native WhatsApp Sound Sticker (WebP 512×512 + mono Ogg/Opus ≤1 MB, audioStickerMessage).'
+          : 'Stiker WebP 512×512 siap. Tambahkan file audio atau gunakan video bersuara untuk menghasilkan Sound Sticker asli.',
       });
     } catch (err) {
-      res.status(500).json({ ok: false, error: err.message });
+      res.status(400).json({ ok: false, error: err.message });
+    }
+  });
+
+  // ---- v3.1: .ALLMENU LAYOUT ORGANIZER ----
+  router.get('/allmenu-config', (_req, res) => {
+    const cfg = getAllmenuConfig();
+    const prefix = settingsRepo.get('prefix', '.');
+    res.json({
+      ok: true,
+      config: cfg,
+      styles: ALLMENU_STYLES,
+      categories: CATEGORY_ORDER,
+      preview: registry.buildFullCatalogText(prefix, cfg),
+    });
+  });
+
+  router.post('/allmenu-config', (req, res) => {
+    try {
+      const cfg = saveAllmenuConfig(req.body || {}, req.auth.user.username);
+      const prefix = settingsRepo.get('prefix', '.');
+      logger.audit('allmenu_updated', `Layout .allmenu diubah ke "${cfg.style}".`, req.auth.user.username, req.ip);
+      res.json({
+        ok: true,
+        config: cfg,
+        preview: registry.buildFullCatalogText(prefix, cfg),
+      });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message });
+    }
+  });
+
+  router.post('/allmenu-preview', (req, res) => {
+    const prefix = settingsRepo.get('prefix', '.');
+    res.json({
+      ok: true,
+      preview: registry.buildFullCatalogText(prefix, req.body || {}),
+    });
+  });
+
+  // ---- v3.1: REAL AI MODEL CATALOG, CONFIG & LIVE TEST ----
+  router.get('/ai/models', (_req, res) => {
+    res.json({
+      ok: true,
+      gemini: GEMINI_MODELS,
+      presets: PROVIDER_MODEL_PRESETS,
+    });
+  });
+
+  router.get('/ai/config', (_req, res) => {
+    res.json({
+      ok: true,
+      config: getAiConfig(),
+      providers: providersRepo.listSafe().filter((p) => p.service_type === 'ai'),
+    });
+  });
+
+  router.post('/ai/config', (req, res) => {
+    try {
+      const next = saveAiConfig(req.body || {}, req.auth.user.username);
+      logger.audit('ai_config_updated', `AI Config diperbarui (preferred=${next.preferredProvider || 'auto'}, thinking=${next.thinkingLevel}).`, req.auth.user.username, req.ip);
+      res.json({ ok: true, config: next });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message });
+    }
+  });
+
+  router.post('/providers/:name/models', async (req, res) => {
+    try {
+      const live = await fetchLiveProviderModels(req.params.name);
+      res.json({ ok: true, ...live });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message });
+    }
+  });
+
+  router.post('/ai/test', async (req, res) => {
+    try {
+      const { prompt = 'Sebutkan satu kalimat singkat bahwa koneksi berhasil.', provider = null, model = null } = req.body || {};
+      const out = await runAiPrompt({
+        prompt: String(prompt).slice(0, 500),
+        overrideProvider: provider || null,
+        overrideModel: model || null,
+      });
+      res.json({ ok: true, ...out });
+    } catch (err) {
+      res.status(err.code === 'NEEDS_CONFIGURATION' ? 400 : 502).json({
+        ok: false,
+        needsConfiguration: err.code === 'NEEDS_CONFIGURATION',
+        error: err.message,
+      });
     }
   });
 
@@ -827,6 +942,7 @@ export function createApiRouter({ scheduleRestart }) {
     const admins = db.prepare(`SELECT id, username, role, created_at, last_login_at FROM admin_users ORDER BY id ASC`).all();
     const activeSessions = db.prepare(`SELECT COUNT(*) AS n FROM admin_sessions WHERE expires_at > datetime('now')`).get().n;
     const recentAudits = logsRepo.recentSystemLogs({ limit: 15, category: 'audit' });
+    const keyFilePath = path.join(path.dirname(config.databasePath), '.encryption.key');
     res.json({
       ok: true,
       posture: {
@@ -835,7 +951,10 @@ export function createApiRouter({ scheduleRestart }) {
         secureCookieInProd: config.isProd,
         csrfProtection: true,
         rateLimiting: true,
-        apiKeyEncryption: Boolean((config.encryptionKeyHex && config.encryptionKeyHex.length >= 32) || fs.existsSync(config.databasePath)),
+        apiKeyEncryption: Boolean(
+          (config.encryptionKeyHex && /^[0-9a-fA-F]{64}$/.test(config.encryptionKeyHex))
+          || fs.existsSync(keyFilePath)
+        ),
         registrationEnabled: settingsRepo.getBool('allow_registration', true),
         helmetHeaders: true,
         activeSessions,

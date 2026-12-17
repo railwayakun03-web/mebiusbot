@@ -1,13 +1,14 @@
-import { apiRequest, setCsrfToken, toast, fmtDuration } from './api.js?v=3.0';
-import { icon } from './icons.js?v=3.0';
+import { apiRequest, setCsrfToken, toast, fmtDuration } from './api.js?v=3.2';
+import { icon } from './icons.js?v=3.2';
 import {
   renderDashboard, renderConnect, renderCommands, renderInteractive,
   renderStickerTools, renderAudioTools, renderAutomation, renderGroups,
   renderApiSettings, renderBotSettings, renderLogs, renderAbout,
-} from './views.js?v=3.0';
-import { renderLayoutStudio } from './layout-studio.js?v=3.0';
-import { renderTerminal, pushTerminalLine } from './terminal.js?v=3.0';
-import { renderStickerLab, renderDatabaseCenter, renderSecurityCenter, renderApiHealthMonitor } from './overhaul-views.js?v=3.0';
+} from './views.js?v=3.2';
+import { renderLayoutStudio } from './layout-studio.js?v=3.2';
+import { renderAllmenuDesigner } from './allmenu-designer.js?v=3.2';
+import { renderTerminal, pushTerminalLine } from './terminal.js?v=3.2';
+import { renderStickerLab, renderDatabaseCenter, renderSecurityCenter, renderApiHealthMonitor } from './overhaul-views.js?v=3.2';
 
 const TAB_TITLES = {
   dashboard: 'Dashboard',
@@ -15,13 +16,14 @@ const TAB_TITLES = {
   commands: 'Commands (121)',
   interactive: 'Interactive Menu',
   layouts: 'Message Layout Studio (30)',
-  'sticker-lab': 'Brat & Sound Sticker Lab',
+  allmenu: 'Allmenu Layout Designer',
+  'sticker-lab': 'Brat & Native Sound Sticker',
   sticker: 'Sticker Tools',
   audio: 'Audio Tools',
   automation: 'Automation',
   groups: 'Group Tools',
   terminal: 'Ubuntu 22.04 Realtime Terminal',
-  api: 'API Settings',
+  api: 'API Settings & Gemini Studio',
   'api-health': 'API Health & Logs',
   database: 'Database & Storage',
   security: 'Security Center',
@@ -36,6 +38,7 @@ const RENDERERS = {
   commands: renderCommands,
   interactive: renderInteractive,
   layouts: renderLayoutStudio,
+  allmenu: renderAllmenuDesigner,
   'sticker-lab': renderStickerLab,
   sticker: renderStickerTools,
   audio: renderAudioTools,

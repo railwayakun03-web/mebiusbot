@@ -457,15 +457,15 @@ export async function generateBratSticker(rawText) {
     throw new Error('Teks untuk stiker Brat tidak boleh kosong.');
   }
 
-  // Dynamic font size + wrapping to fit neatly inside 512x512 with generous margins
+  // Dynamic wrapping + width-safe font scaling inside 512x512 (40px horizontal margin)
   const len = cleaned.length;
-  let fontSize = 86;
-  let maxCharsPerLine = 11;
-  if (len > 140) { fontSize = 36; maxCharsPerLine = 26; }
-  else if (len > 90) { fontSize = 44; maxCharsPerLine = 21; }
-  else if (len > 55) { fontSize = 54; maxCharsPerLine = 17; }
-  else if (len > 28) { fontSize = 66; maxCharsPerLine = 14; }
-  else if (len > 14) { fontSize = 76; maxCharsPerLine = 12; }
+  let fontSize = 72;
+  let maxCharsPerLine = 12;
+  if (len > 140) { fontSize = 34; maxCharsPerLine = 26; }
+  else if (len > 90) { fontSize = 40; maxCharsPerLine = 21; }
+  else if (len > 55) { fontSize = 48; maxCharsPerLine = 17; }
+  else if (len > 28) { fontSize = 58; maxCharsPerLine = 14; }
+  else if (len > 12) { fontSize = 64; maxCharsPerLine = 12; }
 
   const words = cleaned.split(' ');
   const lines = [];
@@ -489,9 +489,15 @@ export async function generateBratSticker(rawText) {
   if (current) lines.push(current);
 
   const visibleLines = lines.slice(0, 9);
-  const lineHeight = Math.round(fontSize * 1.18);
+  const longestLine = Math.max(1, ...visibleLines.map((l) => l.length));
+  // Clamp fontSize strictly against bold DejaVu Sans worst-case glyph width (~0.72em/char) + height
+  const maxByWidth = Math.floor(428 / (longestLine * 0.72));
+  const maxByHeight = Math.floor(428 / (visibleLines.length * 1.22));
+  fontSize = Math.max(18, Math.min(fontSize, maxByWidth, maxByHeight));
+
+  const lineHeight = Math.round(fontSize * 1.22);
   const totalHeight = visibleLines.length * lineHeight;
-  const startY = Math.round((512 - totalHeight) / 2 + fontSize * 0.85);
+  const startY = Math.round((512 - totalHeight) / 2 + fontSize * 0.88);
 
   // Subtle blur filter? No — keep razor crisp pure white #FFFFFF bg and bold black #000000 text per spec!
   const tspans = visibleLines

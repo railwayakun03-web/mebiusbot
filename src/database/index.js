@@ -279,11 +279,28 @@ const DEFAULT_SETTINGS = [
   ['allow_group_commands', 'true'],
   ['allow_private_commands', 'true'],
   ['allow_registration', 'true'],
+  ['allmenu_config', JSON.stringify({
+    style: 'tree_clean',
+    showDescriptions: false,
+    showAliases: false,
+    showBadges: true,
+    groupSeparator: 'line',
+    headerTitle: 'MEBIUS COMMAND CENTER',
+    footerText: 'Ketik {prefix}help <cmd> untuk detail • BimzOfficial',
+    enabledCategories: [],
+  })],
+  ['ai_config', JSON.stringify({
+    preferredProvider: '',
+    temperature: 0.7,
+    maxTokens: 900,
+    thinkingLevel: 'medium',
+    systemPrompt: 'Kamu adalah MEBIUS, asisten AI cerdas yang menjawab dalam bahasa pengguna secara ringkas, akurat, dan membantu.',
+  })],
 ];
 
 const DEFAULT_PROVIDERS = [
-  ['ai', 'openai', 'OpenAI (GPT)', 'https://api.openai.com/v1', 'gpt-4o-mini', Boolean(config.providers.openaiApiKey)],
-  ['ai', 'gemini', 'Google Gemini', 'https://generativelanguage.googleapis.com/v1beta', 'gemini-2.0-flash', Boolean(config.providers.geminiApiKey)],
+  ['ai', 'openai', 'OpenAI (GPT)', 'https://api.openai.com/v1', 'gpt-4.1-mini', Boolean(config.providers.openaiApiKey)],
+  ['ai', 'gemini', 'Google Gemini', 'https://generativelanguage.googleapis.com/v1beta', 'gemini-4-hydrogen', Boolean(config.providers.geminiApiKey)],
   ['ai', 'groq', 'Groq Cloud', 'https://api.groq.com/openai/v1', 'llama-3.3-70b-versatile', Boolean(config.providers.groqApiKey)],
   ['ai', 'openrouter', 'OpenRouter', 'https://openrouter.ai/api/v1', 'openai/gpt-4o-mini', Boolean(config.providers.openrouterApiKey)],
   ['ai', 'ollama', 'Ollama (Self-Hosted)', config.providers.ollamaBaseUrl || 'http://127.0.0.1:11434', 'llama3.2', Boolean(config.providers.ollamaBaseUrl)],

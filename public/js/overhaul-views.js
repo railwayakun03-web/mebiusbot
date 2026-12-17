@@ -1,5 +1,5 @@
-import { apiRequest, escapeHtml, toast } from './api.js?v=3.0';
-import { icon } from './icons.js?v=3.0';
+import { apiRequest, escapeHtml, toast } from './api.js?v=3.2';
+import { icon } from './icons.js?v=3.2';
 
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
@@ -40,34 +40,36 @@ export async function renderStickerLab(container) {
         </div>
       </div>
 
-      <!-- .SA SOUND STICKER ENGINE -->
+      <!-- .SA NATIVE SOUND STICKER ENGINE -->
       <div class="panel">
         <div class="panel-header">
           <div>
-            <h2>Sound Sticker Engine (.sa)</h2>
-            <p class="muted" style="font-size:0.83rem;margin:2px 0 0;">Ubah foto/video + audio menjadi output MP4 H.264/AAC yang kompatibel di WhatsApp.</p>
+            <h2>Native Sound Sticker (.sa)</h2>
+            <p class="muted" style="font-size:0.83rem;margin:2px 0 0;">Menghasilkan <strong>Stiker WebP 512&times;512 asli + Audio mono Ogg/Opus</strong> (&le;1 MB, &le;30d) — bukan video MP4.</p>
           </div>
-          <span class="badge badge-amber">MP4 Fallback</span>
+          <span class="badge badge-green">Native WebP + Opus</span>
         </div>
-        <div class="alert alert-info" style="margin-bottom:12px;font-size:0.8rem;">
-          ${icon('info', 'mb-icon-sm')}
-          <div class="alert-body">Format stiker WebP standar tidak mendukung audio tertanam. Output Sound Sticker diproses dengan FFmpeg menjadi video <strong>MP4 + AAC</strong> agar audio berjalan normal di WhatsApp.</div>
-        </div>
-        <div class="form-group">
-          <label>1. Pilih Foto atau Video (wajib)</label>
-          <input type="file" id="saMediaFile" accept="image/*,video/*" class="input" />
+        <div class="alert alert-success" style="margin-bottom:12px;font-size:0.8rem;">
+          ${icon('check', 'mb-icon-sm')}
+          <div class="alert-body">Engine menggunakan protokol <strong>Sound Sticker resmi WhatsApp</strong> (pasangan <code>stickerMessage</code> WebP EXIF + <code>audioMessage</code> 2-pass Ogg/Opus 48 kHz mono). Di WhatsApp langsung dikirim sebagai stiker bersuara yang bisa diketuk untuk menyalakan suara.</div>
         </div>
         <div class="form-group">
-          <label>2. Ganti / Tambah Audio (opsional MP3/WAV/OGG)</label>
+          <label>1. Pilih Foto, Video, atau Stiker WebP (wajib)</label>
+          <input type="file" id="saMediaFile" accept="image/*,video/*,.webp" class="input" />
+        </div>
+        <div class="form-group">
+          <label>2. Tambah / Ganti Audio (opsional MP3 / WAV / OGG / M4A)</label>
           <input type="file" id="saAudioFile" accept="audio/*" class="input" />
         </div>
-        <div style="display:flex;gap:8px;">
-          <button class="btn btn-primary btn-sm" id="saBuildBtn">${icon('music', 'mb-icon-sm')} Proses Sound Sticker</button>
-          <a id="saDownloadBtn" class="btn btn-outline btn-sm hidden" download="mebius-sound-sticker.mp4">${icon('download', 'mb-icon-sm')} Download .mp4</a>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <button class="btn btn-primary btn-sm" id="saBuildBtn">${icon('music', 'mb-icon-sm')} Buat Sound Sticker</button>
+          <a id="saDownloadWebp" class="btn btn-outline btn-sm hidden" download="mebius-sound-sticker.webp">${icon('download', 'mb-icon-sm')} Download .webp</a>
+          <a id="saDownloadOgg" class="btn btn-outline btn-sm hidden" download="mebius-sticker-sound.ogg">${icon('download', 'mb-icon-sm')} Download .ogg</a>
         </div>
-        <div id="saPreviewWrap" class="lab-preview hidden">
-          <video id="saVideo" controls playsinline style="width:240px;height:240px;border-radius:12px;background:#0f172a;border:1px solid #e2e8f0;"></video>
-          <div id="saMeta" class="muted" style="font-size:0.8rem;margin-top:8px;"></div>
+        <div id="saPreviewWrap" class="lab-preview hidden" style="text-align:center;">
+          <img id="saStickerImg" alt="Preview Stiker WebP" style="width:200px;height:200px;object-fit:contain;border-radius:14px;background:repeating-conic-gradient(#f1f5f9 0% 25%, #fff 0% 50%) 50% / 16px 16px;border:1px solid #e2e8f0;margin:0 auto 10px;" />
+          <audio id="saAudioEl" controls class="hidden" style="width:100%;max-width:300px;margin:0 auto 8px;"></audio>
+          <div id="saMeta" class="muted" style="font-size:0.79rem;margin-top:6px;"></div>
         </div>
       </div>
     </div>
@@ -107,34 +109,55 @@ export async function renderStickerLab(container) {
     }
   });
 
-  // Sound Sticker action
+  // Native Sound Sticker action
   container.querySelector('#saBuildBtn').addEventListener('click', async () => {
     const mediaFile = container.querySelector('#saMediaFile').files?.[0];
     const audioFile = container.querySelector('#saAudioFile').files?.[0];
-    if (!mediaFile) return toast('Pilih foto atau video terlebih dahulu.', 'error');
+    if (!mediaFile) return toast('Pilih foto, video, atau stiker terlebih dahulu.', 'error');
     const btn = container.querySelector('#saBuildBtn');
     btn.disabled = true;
-    btn.textContent = 'Memproses FFmpeg...';
+    btn.textContent = 'Mengonversi WebP + Opus...';
     try {
       const mediaBase64 = await fileToBase64(mediaFile);
       const audioBase64 = audioFile ? await fileToBase64(audioFile) : null;
-      const mediaType = mediaFile.type.startsWith('video/') ? 'video' : 'image';
+      const mediaType = mediaFile.type === 'image/webp' || mediaFile.name.toLowerCase().endsWith('.webp')
+        ? 'sticker'
+        : mediaFile.type.startsWith('video/')
+          ? 'video'
+          : 'image';
       const res = await apiRequest('/api/tools/sound-sticker', {
         method: 'POST',
         body: { mediaBase64, mediaType, audioBase64 },
       });
-      container.querySelector('#saVideo').src = res.dataUrl;
-      container.querySelector('#saMeta').textContent = `MP4 H.264/AAC · ${(res.sizeBytes / 1024).toFixed(1)} KB`;
-      const dl = container.querySelector('#saDownloadBtn');
-      dl.href = res.dataUrl;
-      dl.classList.remove('hidden');
+      container.querySelector('#saStickerImg').src = res.stickerDataUrl;
+      const dlWebp = container.querySelector('#saDownloadWebp');
+      dlWebp.href = res.stickerDataUrl;
+      dlWebp.classList.remove('hidden');
+
+      const audioEl = container.querySelector('#saAudioEl');
+      const dlOgg = container.querySelector('#saDownloadOgg');
+      if (res.soundDataUrl) {
+        audioEl.src = res.soundDataUrl;
+        audioEl.classList.remove('hidden');
+        dlOgg.href = res.soundDataUrl;
+        dlOgg.classList.remove('hidden');
+      } else {
+        audioEl.classList.add('hidden');
+        dlOgg.classList.add('hidden');
+      }
+
+      const soundInfo = res.hasSound
+        ? `Audio Opus ${res.soundBitrate || '32k'} · ${(res.soundBytes / 1024).toFixed(1)} KB · ${res.soundDuration}s · OggS/OpusHead VALID`
+        : 'Tanpa audio (lampirkan audio atau gunakan video bersuara)';
+      container.querySelector('#saMeta').textContent =
+        `WebP 512×512${res.animated ? ' Animasi' : ''} (${(res.stickerBytes / 1024).toFixed(1)} KB) · ${soundInfo}`;
       container.querySelector('#saPreviewWrap').classList.remove('hidden');
-      toast('Sound Sticker berhasil diproses!', 'ok');
+      toast(res.hasSound ? 'Native Sound Sticker WebP + Opus siap!' : 'Stiker WebP siap (tambahkan audio untuk suara).', 'ok');
     } catch (err) {
       toast(err.message, 'error');
     } finally {
       btn.disabled = false;
-      btn.innerHTML = `${icon('music', 'mb-icon-sm')} Proses Sound Sticker`;
+      btn.innerHTML = `${icon('music', 'mb-icon-sm')} Buat Sound Sticker`;
     }
   });
 }
