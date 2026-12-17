@@ -1,5 +1,5 @@
-import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js?v=3.3';
-import { icon } from './icons.js?v=3.3';
+import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js?v=3.4';
+import { icon } from './icons.js?v=3.4';
 
 const MENU_CATS = [
   { id: 'general', label: 'GENERAL' },
@@ -876,8 +876,9 @@ export async function renderApiSettings(el, state) {
         <div style="padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
           <strong style="color:#0f172a;">yanz.api</strong> <span class="muted">· www.yanzapi.my.id</span>
           <div style="margin-top:6px;line-height:1.55;color:#475569;">
-            Endpoint aktif teruji:<br />
-            <code>/api/downloader/aio</code> (TikTok/IG/FB/X/Pin/MediaFire) · <code>/api/ai/deepai</code> · <code>/api/tools/translate</code> · <code>/api/info/gempa</code> · <code>/api/info/cuaca</code> · <code>/api/islami/sholat</code> · <code>/api/tools/qrcode</code>
+            <strong>13 endpoint downloader terpasang:</strong><br />
+            <code>aio</code> · <code>tiktok</code> · <code>instagram</code> · <code>facebook</code> · <code>twitter</code> · <code>pinterest</code> · <code>mediafire</code> · <code>gdrive</code> · <code>github</code> · <code>spotify</code> · <code>spotify-audio</code> · <code>youtube</code> · <code>sfl</code><br />
+            <span class="muted">+ <code>ai/deepai</code> · <code>tools/translate</code> · <code>info/gempa</code> · <code>info/cuaca</code> · <code>islami/sholat</code> · <code>tools/qrcode</code></span>
           </div>
         </div>
       </div>

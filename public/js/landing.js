@@ -1,4 +1,4 @@
-import { fmtDuration } from './api.js?v=3.3';
+import { fmtDuration } from './api.js?v=3.4';
 
 async function loadHealth() {
   try {
