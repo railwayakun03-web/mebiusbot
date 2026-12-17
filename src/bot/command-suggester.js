@@ -29,7 +29,21 @@ function editDistance(a, b) {
   return dp[m][n];
 }
 
-// Natural Indonesian/English keyword intent map -> canonical command names
+// Friendly overrides for multi-purpose aliases so suggestions match what the user actually searched
+const ALIAS_DISPLAY_OVERRIDES = {
+  allmenu: { label: 'allmenu', desc: 'Menampilkan katalog lengkap 121 perintah dalam 12 kategori' },
+  catalog: { label: 'allmenu', desc: 'Menampilkan katalog lengkap 121 perintah dalam 12 kategori' },
+  showall: { label: 'allmenu', desc: 'Menampilkan katalog lengkap 121 perintah dalam 12 kategori' },
+  dl: { label: 'dl', desc: 'Downloader all-in-one (TikTok, IG, FB, X, Pin, GDrive, MediaFire)' },
+  aio: { label: 'dl', desc: 'Downloader all-in-one (TikTok, IG, FB, X, Pin, GDrive, MediaFire)' },
+  spotify: { label: 'spotify', desc: 'Cari dan unduh audio lagu dari Spotify' },
+  sp: { label: 'spotify', desc: 'Cari dan unduh audio lagu dari Spotify' },
+  mediafire: { label: 'mediafire', desc: 'Unduh file dari tautan MediaFire' },
+  gdrive: { label: 'gdrive', desc: 'Unduh file dari tautan Google Drive' },
+  stiker: { label: 'stiker', desc: 'Ubah gambar atau video pendek menjadi sticker WebP' },
+};
+
+// Natural Indonesian/English keyword intent map -> canonical command or alias names
 const INTENT_MAP = [
   { match: /(stik|stkr|stck|webp|wm)/i, cmds: ['sticker', 'brat', 'stickerwm', 'toimg'] },
   { match: /(unduh|down|donlod|dl|vid|reel|clip)/i, cmds: ['dl', 'tiktok', 'instagram', 'facebook'] },
@@ -40,13 +54,22 @@ const INTENT_MAP = [
   { match: /(pint|pin)/i, cmds: ['pinterest', 'dl'] },
   { match: /(lagu|musik|song|mp3|spot|audio)/i, cmds: ['spotify', 'ytmp3', 'tomp3', 'bass'] },
   { match: /(yout|ytb|video)/i, cmds: ['youtube', 'ytmp4', 'ytmp3'] },
-  { match: /(grup|group|kick|ban|tag|hidetag)/i, cmds: ['tagall', 'hidetag', 'groupinfo', 'kick'] },
-  { match: /(men|daftar|list|fitur|cmd|help|ban)/i, cmds: ['menu', 'allmenu', 'help'] },
+  { match: /(grup|group|kick|tag|hidetag)/i, cmds: ['tagall', 'hidetag', 'groupinfo', 'kick'] },
+  { match: /(allm|alme|semua|katalog)/i, cmds: ['allmenu', 'menu', 'help'] },
+  { match: /(^men|daftar|list|fitur|cmd|help)/i, cmds: ['menu', 'allmenu', 'help'] },
   { match: /(tanya|chat|gpt|gem|ai|jawab|cerita)/i, cmds: ['ai', 'ask', 'translate', 'summarize'] },
-  { match: /(cuaca|hujan|suhu|weather|gempa)/i, cmds: ['weather'] },
+  { match: /(cuac|hujan|suhu|weather|gempa)/i, cmds: ['weather'] },
   { match: /(qr|barkod|scan|link|short)/i, cmds: ['qr', 'readqr', 'shortlink'] },
   { match: /(lucu|joke|pantun|quote|game|tebak)/i, cmds: ['joke', 'pantun', 'tebakkata', 'quotes'] },
 ];
+
+function truncateClean(text, maxLen = 72) {
+  const clean = String(text || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= maxLen) return clean;
+  const sliced = clean.slice(0, maxLen);
+  const lastSpace = sliced.lastIndexOf(' ');
+  return `${(lastSpace > maxLen * 0.55 ? sliced.slice(0, lastSpace) : sliced).replace(/[,:;—\-/(\s]+$/, '')}...`;
+}
 
 // Prevent spam on chats sending "..." or rapid mistypes
 const suggestCooldown = new Map();
@@ -73,13 +96,18 @@ export function findCommandSuggestions(rawCmdName, registry, limit = 4) {
   const input = String(rawCmdName || '').toLowerCase().trim();
   if (!input || !registry?.commands?.size) return [];
 
-  const scored = new Map(); // canonical cmd.name -> { cmd, score, matchedLabel }
+  const scored = new Map(); // display key -> { cmd, score, matchedLabel, customDesc }
 
   const registerCandidate = (cmd, score, matchedLabel) => {
     if (!cmd) return;
-    const prev = scored.get(cmd.name);
+    const normLabel = String(matchedLabel || cmd.name).toLowerCase();
+    const override = ALIAS_DISPLAY_OVERRIDES[normLabel];
+    const displayKey = override ? override.label : cmd.name;
+    const finalLabel = override ? override.label : (matchedLabel || cmd.name);
+    const customDesc = override ? override.desc : '';
+    const prev = scored.get(displayKey);
     if (!prev || score < prev.score) {
-      scored.set(cmd.name, { cmd, score, matchedLabel });
+      scored.set(displayKey, { cmd, score, matchedLabel: finalLabel, customDesc });
     }
   };
 
@@ -109,20 +137,20 @@ export function findCommandSuggestions(rawCmdName, registry, limit = 4) {
   // 2. Boost Indonesian/English intent keywords
   for (const rule of INTENT_MAP) {
     if (rule.match.test(input)) {
-      for (const target of rule.cmds) {
+      rule.cmds.forEach((target, idx) => {
         const cmd = registry.get(target);
-        if (cmd) registerCandidate(cmd, 0.22, target);
-      }
+        if (cmd) registerCandidate(cmd, 0.2 + idx * 0.04, target);
+      });
     }
   }
 
   return [...scored.values()]
     .sort((a, b) => a.score - b.score)
     .slice(0, limit)
-    .map(({ cmd, matchedLabel }) => ({
-      name: cmd.name,
+    .map(({ cmd, matchedLabel, customDesc }) => ({
+      name: ALIAS_DISPLAY_OVERRIDES[String(matchedLabel || '').toLowerCase()] ? matchedLabel : cmd.name,
       matchedLabel: matchedLabel || cmd.name,
-      description: cmd.description || '',
+      description: customDesc || cmd.description || '',
       category: cmd.category || '',
       usage: cmd.usage || '',
     }));
@@ -140,13 +168,13 @@ export function buildTypoSuggestionMessage(rawCmdName, registry, prefix = '.') {
     lines.push('Mungkin maksud kamu:');
     for (const s of suggestions) {
       const display = s.matchedLabel !== s.name ? `${prefix}${s.matchedLabel} (alias ${prefix}${s.name})` : `${prefix}${s.name}`;
-      const desc = s.description ? ` — ${s.description.slice(0, 68)}` : '';
+      const desc = s.description ? ` — ${truncateClean(s.description, 72)}` : '';
       lines.push(`• *${display}*${desc}`);
     }
   }
 
   lines.push('');
-  lines.push(`Ketik *${prefix}menu* untuk melihat daftar kategori, atau *${prefix}allmenu* untuk semua perintah.`);
+  lines.push(`Ketik *${prefix}menu* untuk daftar kategori, atau *${prefix}allmenu* untuk semua perintah.`);
   lines.push(promo);
   return { text: lines.join('\n'), suggestions };
 }

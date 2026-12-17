@@ -18,7 +18,7 @@ export function getMenuMediaDir() {
 
 const DEFAULT_MENU_MEDIA = {
   websiteUrl: config.appUrl || 'https://mebiusbot.dpdns.org',
-  promoText: 'Website resmi: {website}',
+  promoText: 'Website resmi MebiusBot: {website}',
   menuImage: true,
   menuAudio: true,
   allmenuImage: true,
