@@ -1,5 +1,5 @@
-import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js?v=3.4';
-import { icon } from './icons.js?v=3.4';
+import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js?v=3.5';
+import { icon } from './icons.js?v=3.5';
 
 const MENU_CATS = [
   { id: 'general', label: 'GENERAL' },
@@ -882,6 +882,26 @@ export async function renderApiSettings(el, state) {
           </div>
         </div>
       </div>
+
+      <!-- v3.5: Cobalt v11 Self-Hosted / Railway Instance Tester -->
+      <div style="margin-top:12px;padding:14px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;font-size:0.82rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;">
+          <div>
+            <strong style="color:#0f172a;">Cobalt v11 (Self-Hosted / Railway)</strong>
+            <span class="muted"> · folder <code>cobalt/Dockerfile</code> siap deploy sebagai service kedua di Railway</span>
+          </div>
+          <span class="badge badge-gray">tunnel · redirect · picker · local-processing</span>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input id="cobaltTestUrl" class="input" style="flex:1;min-width:220px;" placeholder="http://cobalt.railway.internal:9000 atau https://cobalt.domain.anda" />
+          <input id="cobaltTestKey" class="input" style="width:190px;" type="password" placeholder="API Key (opsional)" />
+          <button type="button" class="btn btn-primary btn-sm" id="cobaltTestBtn">${icon('bolt', 'mb-icon-sm')} Cek Instance Cobalt</button>
+        </div>
+        <div id="cobaltTestOut" class="hidden" style="margin-top:8px;font-size:0.79rem;padding:8px 10px;border-radius:8px;background:#fff;border:1px solid #e2e8f0;white-space:pre-wrap;"></div>
+        <div class="muted" style="font-size:0.74rem;margin-top:6px;">
+          Set <code>COBALT_API_URL</code> di Railway Variables (atau simpan di baris provider <code>cobalt</code> di bawah). Untuk Railway 2-service, lihat panduan singkat di <code>cobalt/README.md</code>.
+        </div>
+      </div>
     </div>
 
     <div class="panel">
@@ -994,6 +1014,31 @@ export async function renderApiSettings(el, state) {
       btn.disabled = false;
     }
   });
+
+  // Live Cobalt v11 instance checker
+  const cobaltBtn = el.querySelector('#cobaltTestBtn');
+  if (cobaltBtn) {
+    cobaltBtn.addEventListener('click', async () => {
+      const out = el.querySelector('#cobaltTestOut');
+      const urlVal = el.querySelector('#cobaltTestUrl')?.value.trim() || '';
+      const keyVal = el.querySelector('#cobaltTestKey')?.value.trim() || '';
+      cobaltBtn.disabled = true;
+      out.classList.remove('hidden');
+      out.textContent = 'Menghubungi instance Cobalt v11...';
+      try {
+        const res = await apiRequest('/api/cobalt/test', {
+          method: 'POST',
+          body: { url: urlVal, api_key: keyVal },
+        });
+        out.textContent = `ONLINE · Cobalt v${res.version} (${res.latencyMs} ms)\nURL: ${res.url}\nLayanan aktif (${res.services?.length || 0}): ${(res.services || []).join(', ') || '-'}`;
+        toast('Instance Cobalt v11 ONLINE!', 'ok');
+      } catch (err) {
+        out.textContent = `BELUM TERHUBUNG:\n${err.message}`;
+      } finally {
+        cobaltBtn.disabled = false;
+      }
+    });
+  }
 
   el.querySelectorAll('[data-save]').forEach((btn) => {
     btn.addEventListener('click', async () => {

@@ -18,51 +18,17 @@ import {
   yanzDownloadYouTube,
   yanzBypassSfl,
 } from './external-apis.js';
+import {
+  getCobaltConfig,
+  downloadWithCobalt,
+  fetchFromCobaltResult,
+} from './cobalt-service.js';
+
+export { downloadWithCobalt };
 
 export function extractFirstUrl(text) {
   const m = String(text || '').match(/https?:\/\/[^\s<>'"]+/i);
   return m ? m[0] : '';
-}
-
-function getCobaltConfig() {
-  const p = providersRepo.getResolved('cobalt');
-  if (p && p.enabled && p.endpoint_url) {
-    return { url: p.endpoint_url.replace(/\/+$/, ''), apiKey: p.apiKey || '' };
-  }
-  return null;
-}
-
-export async function downloadWithCobalt(targetUrl, { audioOnly = false } = {}) {
-  const cobalt = getCobaltConfig();
-  if (!cobalt) {
-    const err = new Error('Provider Cobalt belum dikonfigurasi. Atur COBALT_API_URL di .env atau Dashboard → API Settings.');
-    err.code = 'NEEDS_CONFIGURATION';
-    throw err;
-  }
-  const urlCheck = await validateSafeHttpUrl(cobalt.url, { resolveDns: false });
-  if (!urlCheck.valid) throw new Error(`COBALT_API_URL tidak valid: ${urlCheck.reason}`);
-
-  const headers = { Accept: 'application/json', 'Content-Type': 'application/json' };
-  if (cobalt.apiKey) headers.Authorization = `Api-Key ${cobalt.apiKey}`;
-
-  const res = await fetch(cobalt.url, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({
-      url: targetUrl,
-      downloadMode: audioOnly ? 'audio' : 'auto',
-      audioFormat: audioOnly ? 'mp3' : undefined,
-      videoQuality: '720',
-    }),
-    signal: AbortSignal.timeout(config.downloadTimeoutMs),
-  });
-  const data = await res.json().catch(() => ({}));
-  if (!res.ok || data.status === 'error') {
-    throw new Error(data?.error?.code || data?.text || `Cobalt HTTP ${res.status}`);
-  }
-  const mediaUrl = data.url || (Array.isArray(data.picker) && data.picker[0]?.url);
-  if (!mediaUrl) throw new Error('Provider tidak mengembalikan URL media yang dapat diakses.');
-  return { mediaUrl, filename: data.filename || '', picker: data.picker || null };
 }
 
 export async function fetchMediaBufferChecked(mediaUrl, allowedMimePrefixes = ['video/', 'audio/', 'image/']) {
@@ -185,11 +151,11 @@ export async function downloadTikTok(url) {
     if (out) return out;
   } catch { /* fall through */ }
 
-  // 5. Fallback: Cobalt
+  // 5. Fallback: Cobalt v11 (tunnel/redirect/picker)
   if (getCobaltConfig()) {
     const c = await downloadWithCobalt(url);
-    const media = await fetchMediaBufferChecked(c.mediaUrl, ['video/', 'image/']);
-    return { ...media, title: 'TikTok Media', author: 'Unknown', provider: 'Cobalt API' };
+    const media = await fetchFromCobaltResult(c, fetchMediaBufferChecked, ['video/', 'image/']);
+    return { ...media, extraImages: c.extraImages || [], title: 'TikTok Media', author: 'Unknown', provider: `Cobalt v11 (${c.status})` };
   }
   throw new Error('Semua provider TikTok gagal atau video bersifat privat/dibatasi.');
 }
@@ -521,13 +487,13 @@ export async function downloadPlatformViaProvider(platformName, domainRegex, url
     } catch { /* fall through */ }
   }
 
-  // Never bypass DRM / private accounts — requires configured real API provider (Cobalt / custom)
+  // Never bypass DRM / private accounts — requires configured real API provider (Cobalt v11 / custom)
   const cobalt = getCobaltConfig();
   if (cobalt) {
     const res = await downloadWithCobalt(url, options);
     const allowed = options.audioOnly ? ['audio/', 'video/'] : ['video/', 'image/', 'audio/'];
-    const media = await fetchMediaBufferChecked(res.mediaUrl, allowed);
-    return { ...media, filename: res.filename, provider: 'Cobalt API' };
+    const media = await fetchFromCobaltResult(res, fetchMediaBufferChecked, allowed);
+    return { ...media, extraImages: res.extraImages || [], filename: res.filename, provider: `Cobalt v11 (${res.status})` };
   }
   const custom = providersRepo.getResolved('downloader_custom');
   if (custom && custom.enabled && custom.endpoint_url) {

@@ -1,0 +1,20 @@
+services:
+  cobalt:
+    image: ghcr.io/imputnet/cobalt:11
+    init: true
+    read_only: true
+    restart: unless-stopped
+    container_name: mebius-cobalt
+    ports:
+      - "127.0.0.1:9000:9000"
+    environment:
+      # Ganti dengan URL publik/internal Cobalt Anda agar fitur tunnel bekerja
+      API_URL: "${COBALT_API_URL:-http://127.0.0.1:9000}"
+      # Opsional: aktifkan auth key jika Cobalt dibuka ke internet publik
+      # API_AUTH_REQUIRED: "1"
+      # API_KEY_URL: "file:///keys.json"
+      # Opsional: cookies.json untuk layanan yang meminta login
+      # COOKIE_PATH: "/cookies.json"
+    # volumes:
+    #   - ./cookies.json:/cookies.json:ro
+    #   - ./keys.json:/keys.json:ro

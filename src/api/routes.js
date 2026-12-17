@@ -33,6 +33,7 @@ import {
   deleteMenuMediaFile, getMenuMediaFilePath,
 } from '../services/menu-media-service.js';
 import { getExternalApiSummary } from '../services/external-apis.js';
+import { getCobaltConfig, probeCobaltInstance } from '../services/cobalt-service.js';
 import { runDirectCommand } from '../bot/message-handler.js';
 import {
   registry, CATEGORY_ORDER, ALLMENU_STYLES, attachSettingsRepoForAllmenu,
@@ -884,7 +885,23 @@ export function createApiRouter({ scheduleRestart }) {
   });
 
   router.get('/external-apis/status', (_req, res) => {
-    res.json({ ok: true, ...getExternalApiSummary() });
+    const c = getCobaltConfig();
+    res.json({
+      ok: true,
+      ...getExternalApiSummary(),
+      cobalt: { configured: Boolean(c), url: c?.url || '' },
+    });
+  });
+
+  // ---- v3.5: COBALT v11 SELF-HOSTED / INSTANCE TESTER ----
+  router.get('/cobalt/status', async (_req, res) => {
+    const c = getCobaltConfig();
+    res.json({ ok: true, configured: Boolean(c), url: c?.url || '', hasKey: Boolean(c?.apiKey) });
+  });
+
+  router.post('/cobalt/test', async (req, res) => {
+    const result = await probeCobaltInstance(req.body?.url || '', req.body?.api_key || '');
+    res.status(result.ok ? 200 : 400).json(result);
   });
 
   // ---- v3.1: REAL AI MODEL CATALOG, CONFIG & LIVE TEST ----
