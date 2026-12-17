@@ -14,8 +14,11 @@ function resolveExternalApi(providerName, defaultBaseUrl, envKey) {
     row = null;
   }
   const baseUrl = String(row?.endpoint_url || defaultBaseUrl || '').replace(/\/+$/, '');
-  const apiKey = String(row?.apiKey || envKey || '').trim();
-  const enabled = row ? Boolean(row.enabled) : Boolean(apiKey);
+  const dbKey = String(row?.apiKey || '').trim();
+  const envKeyClean = String(envKey || '').trim();
+  const apiKey = dbKey || envKeyClean;
+  // Respect explicit Dashboard toggle when DB key exists; auto-enable when provided via .env / Railway Variables
+  const enabled = dbKey ? Boolean(row?.enabled) : Boolean(envKeyClean);
   return { baseUrl, apiKey, enabled: enabled && Boolean(apiKey) && Boolean(baseUrl) };
 }
 
