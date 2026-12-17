@@ -197,6 +197,66 @@ CREATE INDEX IF NOT EXISTS idx_command_logs_cmd ON command_logs(command);
 CREATE INDEX IF NOT EXISTS idx_message_logs_created ON message_logs(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_system_logs_created ON system_logs(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_system_logs_cat ON system_logs(category);
+
+-- ===== OVERHAUL v2 ADDITIVE TABLES (PRESERVES ALL EXISTING DATA) =====
+CREATE TABLE IF NOT EXISTS message_layouts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT 'general',
+  is_builtin INTEGER NOT NULL DEFAULT 0,
+  template TEXT NOT NULL,
+  header_text TEXT NOT NULL DEFAULT '',
+  footer_text TEXT NOT NULL DEFAULT '',
+  border_style TEXT NOT NULL DEFAULT 'rounded',
+  accent_color TEXT NOT NULL DEFAULT '#dc2626',
+  emoji_set TEXT NOT NULL DEFAULT 'minimal',
+  font_style TEXT NOT NULL DEFAULT 'normal',
+  spacing INTEGER NOT NULL DEFAULT 1,
+  list_style TEXT NOT NULL DEFAULT 'bullet',
+  developer_name TEXT NOT NULL DEFAULT 'BimzOfficial',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS layout_assignments (
+  scope TEXT PRIMARY KEY,
+  layout_slug TEXT NOT NULL,
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS sound_sticker_sessions (
+  user_key TEXT PRIMARY KEY,
+  chat_jid TEXT NOT NULL,
+  sender_jid TEXT NOT NULL,
+  step TEXT NOT NULL DEFAULT 'awaiting_media',
+  media_path TEXT,
+  media_type TEXT,
+  mime TEXT,
+  audio_path TEXT,
+  output_path TEXT,
+  last_msg_id TEXT,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE TABLE IF NOT EXISTS api_logs (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  provider_name TEXT NOT NULL,
+  service_type TEXT NOT NULL DEFAULT 'general',
+  endpoint TEXT NOT NULL,
+  method TEXT NOT NULL DEFAULT 'GET',
+  status_code INTEGER,
+  ok INTEGER NOT NULL DEFAULT 0,
+  latency_ms INTEGER NOT NULL DEFAULT 0,
+  error_message TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
+CREATE INDEX IF NOT EXISTS idx_api_logs_created ON api_logs(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_api_logs_provider ON api_logs(provider_name);
+CREATE INDEX IF NOT EXISTS idx_sound_sticker_msg ON sound_sticker_sessions(last_msg_id);
 `;
 
 const DEFAULT_SETTINGS = [
@@ -238,6 +298,9 @@ const DEFAULT_PROVIDERS = [
   ['utility', 'frankfurter', 'ExchangeRate / Frankfurter (Free)', 'https://open.er-api.com/v6/latest', '', true],
   ['utility', 'tinyurl', 'TinyURL Public Shortener', 'https://tinyurl.com/api-create.php', '', true],
   ['utility', 'bitly', 'Bitly URL Shortener', 'https://api-ssl.bitly.com/v4/shorten', '', Boolean(config.providers.bitlyApiKey)],
+  ['nlp', 'mymemory', 'MyMemory Translate (Free 5K/day)', 'https://api.mymemory.translated.net/get', '', true],
+  ['nlp', 'languagetool', 'LanguageTool Grammar (Free Public)', 'https://api.languagetool.org/v2/check', '', true],
+  ['search', 'jikan', 'Jikan v4 Anime API (Free Unofficial)', 'https://api.jikan.moe/v4', '', true],
 ];
 
 export function initDatabase(dbPath = config.databasePath) {

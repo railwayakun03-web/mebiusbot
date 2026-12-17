@@ -2,6 +2,7 @@ import { parseIncomingMessage, createMediaDownloader } from './message-parser.js
 import { checkCommandPermission, isOwnerUser, resolveGroupRoles } from './permissions.js';
 import { handleCommandError } from './error-handler.js';
 import { parseInteractiveMenuSelection, buildCategorySubmenuText, sendInteractiveMainMenu } from './interactive-handler.js';
+import { handleSoundStickerMessage } from '../services/sound-sticker-service.js';
 import { getActiveGame, clearActiveGame } from './state-store.js';
 import { registry } from './command-handler.js';
 import {
@@ -300,6 +301,18 @@ export async function handleIncomingMessages(sock, upsert, getBotStatus) {
       }
     }
 
+    // Sound Sticker (.sa) session & reply audio replacement handler
+    if (!parsed.isFromMe) {
+      try {
+        const handledSa = await handleSoundStickerMessage({ sock, parsed });
+        if (handledSa) continue;
+      } catch (saErr) {
+        logger.error('media', 'sound_sticker_err', saErr.message);
+        await sock.sendMessage(parsed.chatJid, { text: `Gagal memproses Sound Sticker: ${saErr.message}` }, { quoted: msg }).catch(() => {});
+        continue;
+      }
+    }
+
     // Interactive menu callback handler
     const menuAction = parseInteractiveMenuSelection(parsed.text, parsed.interactive, parsed.chatJid);
     if (menuAction) {
@@ -310,7 +323,7 @@ export async function handleIncomingMessages(sock, upsert, getBotStatus) {
           continue;
         }
       } else if (menuAction.action === 'catalog') {
-        await runDirectCommand({ sock, parsed, cmdName: 'sa', rawArgs: '' });
+        await runDirectCommand({ sock, parsed, cmdName: 'sa', rawArgs: 'list' });
         continue;
       } else if (menuAction.action === 'home') {
         await runDirectCommand({ sock, parsed, cmdName: 'menu', rawArgs: '' });

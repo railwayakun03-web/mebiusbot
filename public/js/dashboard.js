@@ -1,21 +1,30 @@
-import { apiRequest, setCsrfToken, toast, fmtDuration } from './api.js?v=2.1';
-import { icon } from './icons.js?v=2.1';
+import { apiRequest, setCsrfToken, toast, fmtDuration } from './api.js?v=3.0';
+import { icon } from './icons.js?v=3.0';
 import {
   renderDashboard, renderConnect, renderCommands, renderInteractive,
   renderStickerTools, renderAudioTools, renderAutomation, renderGroups,
   renderApiSettings, renderBotSettings, renderLogs, renderAbout,
-} from './views.js?v=2.1';
+} from './views.js?v=3.0';
+import { renderLayoutStudio } from './layout-studio.js?v=3.0';
+import { renderTerminal, pushTerminalLine } from './terminal.js?v=3.0';
+import { renderStickerLab, renderDatabaseCenter, renderSecurityCenter, renderApiHealthMonitor } from './overhaul-views.js?v=3.0';
 
 const TAB_TITLES = {
   dashboard: 'Dashboard',
   connect: 'Connect WhatsApp',
-  commands: 'Commands (120)',
+  commands: 'Commands (121)',
   interactive: 'Interactive Menu',
+  layouts: 'Message Layout Studio (30)',
+  'sticker-lab': 'Brat & Sound Sticker Lab',
   sticker: 'Sticker Tools',
   audio: 'Audio Tools',
   automation: 'Automation',
   groups: 'Group Tools',
+  terminal: 'Ubuntu 22.04 Realtime Terminal',
   api: 'API Settings',
+  'api-health': 'API Health & Logs',
+  database: 'Database & Storage',
+  security: 'Security Center',
   settings: 'Bot Settings',
   logs: 'Logs',
   about: 'About MEBIUS',
@@ -26,11 +35,17 @@ const RENDERERS = {
   connect: renderConnect,
   commands: renderCommands,
   interactive: renderInteractive,
+  layouts: renderLayoutStudio,
+  'sticker-lab': renderStickerLab,
   sticker: renderStickerTools,
   audio: renderAudioTools,
   automation: renderAutomation,
   groups: renderGroups,
+  terminal: renderTerminal,
   api: renderApiSettings,
+  'api-health': renderApiHealthMonitor,
+  database: renderDatabaseCenter,
+  security: renderSecurityCenter,
   settings: renderBotSettings,
   logs: renderLogs,
   about: renderAbout,
@@ -114,9 +129,23 @@ function connectSocket() {
     }
   });
   socket.on('bot:command', (ev) => {
+    pushTerminalLine({ level: 'CMD', category: 'command', event: ev.command, message: `${ev.status} (${ev.durationMs}ms) dari ${ev.senderName || '-'}` });
     toast(`.${ev.command} : ${ev.status} (${ev.durationMs}ms)`, ev.status === 'success' ? 'ok' : 'info');
   });
+  socket.on('bot:message', (ev) => {
+    pushTerminalLine({ level: 'WA', category: ev.isGroup ? 'group' : 'dm', event: ev.type || 'msg', message: `${ev.senderName || '-'}: ${ev.preview || ''}` });
+  });
+  socket.on('system:log', (entry) => {
+    pushTerminalLine({
+      level: String(entry?.level || 'info').toUpperCase(),
+      category: entry?.category || 'system',
+      event: entry?.event || '',
+      message: entry?.message || '',
+      ts: entry?.timestamp || Date.now(),
+    });
+  });
   socket.on('system:restart', () => {
+    pushTerminalLine({ level: 'WARN', category: 'system', event: 'restart', message: 'Server sedang restart... Menghubungkan ulang.' });
     toast('Server sedang restart... Menghubungkan ulang.', 'info');
   });
 }

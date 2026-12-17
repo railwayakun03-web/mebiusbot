@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /api/
+Disallow: /connect
+Disallow: /sessions/
+Disallow: /data/
+Disallow: /backups/
+
+Sitemap: https://mebiusbot.dpdns.org/sitemap.xml

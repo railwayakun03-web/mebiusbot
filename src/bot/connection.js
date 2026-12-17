@@ -234,20 +234,21 @@ export class WhatsAppBotManager {
     }
 
     // Ensure fresh unregistered socket
+    logger.info('pairing', 'stage_initializing', 'Initializing — Menyiapkan koneksi WhatsApp aman...');
     this.reconnect.stopped = true;
     clearSessionFiles();
     const sock = await this.connect({ force: true });
-    if (!sock) throw new Error('Gagal membuat socket WhatsApp Baileys.');
+    if (!sock) throw new Error('Gagal membuat koneksi WhatsApp.');
 
     const ready = await this.waitForSocketReady(15000);
     if (!ready) {
-      throw new Error('Socket WhatsApp tidak siap atau diblokir oleh jaringan/server WhatsApp. Periksa koneksi internet VPS.');
+      throw new Error('Koneksi WhatsApp tidak siap atau diblokir oleh jaringan server. Periksa internet server.');
     }
 
-    // Small settle delay recommended by Baileys before requestPairingCode
     await new Promise((r) => setTimeout(r, 1500));
 
     const label = (settingsRepo.get('pairing_label', config.pairingLabel) || 'MEBIUSBT').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    logger.info('pairing', 'stage_requesting', `Requesting pairing — Mengirim permintaan kode untuk nomor terdaftar (${label}).`);
     let code = null;
     let usedCustomCode = false;
     let note = '';

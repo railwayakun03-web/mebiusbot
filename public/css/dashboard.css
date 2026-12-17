@@ -739,4 +739,338 @@ tr:last-child td { border-bottom: none; }
   .login-shell { padding: 16px 12px; align-items: center; }
   .stat-grid { grid-template-columns: 1fr; }
   .topbar-right .badge:first-child { display: none; }
+  .topbar-left { min-width: 0; flex: 1; overflow: hidden; }
+  .topbar-title { font-size: 0.95rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
+
+/* ===== OVERHAUL v3.0: GROUPED SIDEBAR, 30-LAYOUT STUDIO, UBUNTU 22.04 TERMINAL & LABS ===== */
+.nav-section-label {
+  padding: 12px 12px 4px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+@media (max-width: 960px) {
+  .grid-2 { grid-template-columns: 1fr; }
+}
+.form-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.lab-preview {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 14px;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  text-align: center;
+}
+
+/* Layout Studio */
+.ls-toolbar-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.ls-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin: 14px 0 18px;
+}
+.ls-cat-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.ls-pill {
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  color: #475569;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: capitalize;
+  transition: all 0.15s ease;
+}
+.ls-pill:hover { border-color: #cbd5e1; color: #0f172a; }
+.ls-pill.active { background: var(--red); border-color: var(--red); color: #fff; }
+
+.ls-grid {
+  display: grid;
+  grid-template-columns: 280px minmax(280px, 340px) 1fr;
+  gap: 18px;
+  align-items: start;
+}
+.ls-list {
+  max-height: 600px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-right: 4px;
+}
+.ls-card {
+  width: 100%;
+  text-align: left;
+  border: 1px solid #e2e8f0;
+  background: #fff;
+  border-radius: 12px;
+  padding: 10px 12px;
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+}
+.ls-card:hover { border-color: #cbd5e1; transform: translateY(-1px); }
+.ls-card.active { border-color: var(--red); background: #fff5f5; box-shadow: 0 0 0 2px rgba(220,38,38,0.12); }
+.ls-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+.ls-card-name { font-size: 0.85rem; font-weight: 700; color: #0f172a; }
+.ls-card-desc { font-size: 0.74rem; color: #64748b; line-height: 1.35; }
+.ls-card-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.ls-card-tags span { font-size: 0.65rem; font-weight: 700; background: #fee2e2; color: #b91c1c; padding: 1px 6px; border-radius: 6px; }
+
+/* Interactive Smartphone WhatsApp Mockup */
+.ls-phone-col { display: flex; flex-direction: column; gap: 12px; }
+.ls-phone-frame {
+  border-radius: 30px;
+  border: 7px solid #0f172a;
+  background: #efeae2;
+  overflow: hidden;
+  box-shadow: 0 20px 44px -18px rgba(15,23,42,0.35);
+}
+.ls-phone-notch {
+  width: 96px;
+  height: 14px;
+  background: #0f172a;
+  border-radius: 0 0 12px 12px;
+  margin: 0 auto;
+}
+.ls-wa-topbar {
+  background: #075e54;
+  color: #fff;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ls-wa-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: #dc2626;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+.ls-wa-name { font-size: 0.88rem; font-weight: 700; line-height: 1.1; }
+.ls-wa-status { font-size: 0.7rem; opacity: 0.85; }
+.ls-wa-chat {
+  min-height: 330px;
+  max-height: 410px;
+  overflow-y: auto;
+  padding: 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: radial-gradient(circle at 20% 20%, #f4f1ea, #e5ddd5);
+}
+.ls-wa-date {
+  align-self: center;
+  background: #d9edf7;
+  color: #334155;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 8px;
+}
+.ls-wa-bubble {
+  max-width: 92%;
+  padding: 7px 10px;
+  border-radius: 10px;
+  font-size: 0.76rem;
+  line-height: 1.4;
+  color: #111b21;
+  box-shadow: 0 1px 1px rgba(0,0,0,0.08);
+  word-break: break-word;
+}
+.ls-wa-in { align-self: flex-end; background: #d9fdd3; }
+.ls-wa-out { align-self: flex-start; background: #ffffff; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.7rem; }
+.ls-wa-time { display: block; text-align: right; font-size: 0.62rem; color: #667781; margin-top: 4px; font-family: system-ui, sans-serif; }
+.ls-wa-code { background: #f1f5f9; padding: 6px; border-radius: 6px; overflow-x: auto; font-size: 0.68rem; }
+.ls-wa-inline-code { background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+.ls-wa-inputbar {
+  background: #f0f2f5;
+  color: #8696a0;
+  font-size: 0.78rem;
+  padding: 10px 14px;
+  border-top: 1px solid #e2e8f0;
+}
+.ls-assign-box {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.ls-editor {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 14px;
+}
+.ls-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.78rem; line-height: 1.4; }
+.ls-placeholders { font-size: 0.72rem; color: #64748b; line-height: 1.7; }
+.ls-placeholders code { background: #e2e8f0; color: #0f172a; padding: 1px 5px; border-radius: 4px; font-size: 0.68rem; }
+
+/* Ubuntu 22.04 Realtime Terminal */
+.term-window {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #2c001e;
+  border: 1px solid #5e2750;
+  box-shadow: 0 24px 50px -20px rgba(44,0,30,0.65);
+  color: #f8fafc;
+  font-family: 'Ubuntu Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+.term-titlebar {
+  background: linear-gradient(180deg, #3c3b37, #2b2926);
+  padding: 10px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid #1e1d1b;
+}
+.term-dots { display: flex; gap: 7px; }
+.term-dot { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.term-dot.red { background: #e95420; }
+.term-dot.amber { background: #f59e0b; }
+.term-dot.green { background: #38b44a; }
+.term-title { font-size: 0.78rem; color: #e2e8f0; font-weight: 700; }
+.term-controls { display: flex; gap: 6px; flex-wrap: wrap; }
+.term-mini-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.16);
+  color: #e2e8f0;
+  border-radius: 6px;
+  padding: 3px 9px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.term-mini-btn.active { background: #e95420; border-color: #e95420; color: #fff; }
+.term-filterbar {
+  background: #200417;
+  padding: 8px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border-bottom: 1px solid #451538;
+}
+.term-pills { display: flex; gap: 5px; flex-wrap: wrap; }
+.term-pill {
+  background: transparent;
+  border: 1px solid #5e2750;
+  color: #d8b4fe;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.term-pill.active { background: #e95420; border-color: #e95420; color: #fff; }
+.term-search {
+  background: #14020e;
+  border: 1px solid #5e2750;
+  color: #f8fafc;
+  border-radius: 7px;
+  padding: 4px 10px;
+  font-size: 0.76rem;
+  min-width: 180px;
+}
+.term-screen {
+  height: 430px;
+  overflow-y: auto;
+  padding: 14px 16px;
+  font-size: 0.79rem;
+  line-height: 1.55;
+  background: #2c001e;
+}
+.term-banner { color: #8ae234; margin-bottom: 10px; font-weight: 700; }
+.term-line { white-space: pre-wrap; word-break: break-word; padding: 1px 0; }
+.term-ts { color: #94a3b8; }
+.term-lv { font-weight: 700; }
+.lv-info { color: #38bdf8; }
+.lv-warn { color: #fbbf24; }
+.lv-err { color: #f87171; }
+.lv-audit { color: #c084fc; }
+.lv-cmd { color: #8ae234; }
+.lv-wa { color: #4ade80; }
+.term-cat { color: #729fcf; }
+.term-msg { color: #f1f5f9; }
+.term-prompt-row {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 10px 14px;
+  background: #180212;
+  border-top: 1px solid #451538;
+  font-size: 0.82rem;
+}
+.term-prompt { color: #8ae234; font-weight: 700; }
+.term-colon { color: #fff; }
+.term-path { color: #729fcf; font-weight: 700; }
+.term-hash { color: #fff; margin-right: 8px; }
+.term-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: #f8fafc;
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+
+/* Security Center */
+.sec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+.sec-item {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  font-size: 0.82rem;
+}
+.sec-item strong { margin-left: auto; font-size: 0.72rem; }
+.sec-item.ok { border-color: #bbf7d0; background: #f0fdf4; color: #166534; }
+.sec-item.warn { border-color: #fde68a; background: #fffbeb; color: #92400e; }
+
+@media (max-width: 1180px) {
+  .ls-grid { grid-template-columns: 1fr 1fr; }
+  .ls-editor { grid-column: 1 / -1; }
+}
+@media (max-width: 780px) {
+  .ls-grid { grid-template-columns: 1fr; }
+  .form-row-2 { grid-template-columns: 1fr; }
+  .term-screen { height: 340px; }
+}
+

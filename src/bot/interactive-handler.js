@@ -1,5 +1,5 @@
 import { settingsRepo } from '../database/repositories.js';
-import { formatDuration } from '../utils/helpers.js';
+import { renderWhatsAppMessage } from '../services/layout-engine.js';
 import { config } from '../config.js';
 import { logger } from '../utils/logger.js';
 
@@ -18,20 +18,18 @@ export const MENU_CATEGORIES = [
   { id: 'owner', num: '12', label: 'OWNER', title: 'Owner & System', icon: '👑', desc: 'Prefix, maintenance, backup & .sa' },
 ];
 
-export function buildMenuHeaderText({ status = 'ONLINE', totalCommands = 120, uptimeMs = 0, prefix = '.' } = {}) {
-  const botName = settingsRepo.get('bot_name', config.botName).toUpperCase();
-  const runtime = formatDuration(uptimeMs);
-  return [
-    `╭━━━「 ${botName} BOT 」━━━╮`,
-    `┃ Status: ${status}`,
-    `┃ Version: v${config.botVersion} (Latest)`,
-    `┃ Commands: ${totalCommands}`,
-    `┃ Prefix: ${prefix}`,
-    `┃ Runtime: ${runtime}`,
-    `╰━━━━━━━━━━━━━━━━━━╯`,
-    ``,
-    `Pilih kategori menu di bawah untuk melihat command:`,
-  ].join('\n');
+export function buildMenuHeaderText({ status = 'ONLINE', totalCommands = 121, uptimeMs = 0, prefix = '.', pushname = 'User', sender = '-' } = {}) {
+  return renderWhatsAppMessage({
+    scope: 'menu',
+    title: 'MENU UTAMA',
+    command: 'menu',
+    pushname,
+    sender,
+    status,
+    uptimeMs,
+    totalCommands,
+    body: `Pilih kategori menu di bawah untuk melihat command (prefix *${prefix}*):`,
+  });
 }
 
 export function buildTextFallbackMenu(headerText, prefix = '.') {

@@ -4,7 +4,7 @@ export default {
   order: 1,
   name: 'menu',
   category: 'general',
-  description: 'Menampilkan menu utama interaktif MEBIUS',
+  description: 'Menampilkan menu utama interaktif MEBIUS (menggunakan Message Layout Studio)',
   usage: 'menu [kategori]',
   aliases: ['m'],
   async execute(ctx) {
@@ -15,7 +15,7 @@ export default {
         await ctx.reply(subText);
         return { category: sub };
       }
-      await ctx.reply(`Kategori "${sub}" tidak ditemukan. Ketik *${ctx.prefix}menu* atau *${ctx.prefix}sa*.`);
+      await ctx.reply(`Kategori "${sub}" tidak ditemukan. Ketik *${ctx.prefix}menu* atau *${ctx.prefix}allmenu*.`);
       return { category: null };
     }
     const statusInfo = ctx.getBotStatus();
@@ -24,6 +24,8 @@ export default {
       totalCommands: ctx.registry.commands.size,
       uptimeMs: statusInfo.uptimeMs || process.uptime() * 1000,
       prefix: ctx.prefix,
+      pushname: ctx.senderName || 'User',
+      sender: ctx.senderPhone || '-',
     });
     return sendInteractiveMainMenu(ctx, { headerText, registry: ctx.registry });
   },

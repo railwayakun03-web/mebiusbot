@@ -446,3 +446,71 @@ export function buildAtempoChain(speed) {
   filters.push(`atempo=${rem.toFixed(4)}`);
   return filters.join(',');
 }
+
+/**
+ * Generates a real Brat-style WhatsApp sticker:
+ * Pure white background, centered bold black text, auto-wrapped & auto-sized, zero watermark, 512x512 WebP.
+ */
+export async function generateBratSticker(rawText) {
+  const cleaned = String(rawText || '').replace(/\s+/g, ' ').trim().slice(0, 260);
+  if (!cleaned) {
+    throw new Error('Teks untuk stiker Brat tidak boleh kosong.');
+  }
+
+  // Dynamic font size + wrapping to fit neatly inside 512x512 with generous margins
+  const len = cleaned.length;
+  let fontSize = 86;
+  let maxCharsPerLine = 11;
+  if (len > 140) { fontSize = 36; maxCharsPerLine = 26; }
+  else if (len > 90) { fontSize = 44; maxCharsPerLine = 21; }
+  else if (len > 55) { fontSize = 54; maxCharsPerLine = 17; }
+  else if (len > 28) { fontSize = 66; maxCharsPerLine = 14; }
+  else if (len > 14) { fontSize = 76; maxCharsPerLine = 12; }
+
+  const words = cleaned.split(' ');
+  const lines = [];
+  let current = '';
+  for (const w of words) {
+    if (!current) {
+      if (w.length > maxCharsPerLine) {
+        for (let i = 0; i < w.length; i += maxCharsPerLine) {
+          lines.push(w.slice(i, i + maxCharsPerLine));
+        }
+      } else {
+        current = w;
+      }
+    } else if ((current + ' ' + w).length <= maxCharsPerLine) {
+      current += ' ' + w;
+    } else {
+      lines.push(current);
+      current = w.length > maxCharsPerLine ? w.slice(0, maxCharsPerLine) : w;
+    }
+  }
+  if (current) lines.push(current);
+
+  const visibleLines = lines.slice(0, 9);
+  const lineHeight = Math.round(fontSize * 1.18);
+  const totalHeight = visibleLines.length * lineHeight;
+  const startY = Math.round((512 - totalHeight) / 2 + fontSize * 0.85);
+
+  // Subtle blur filter? No — keep razor crisp pure white #FFFFFF bg and bold black #000000 text per spec!
+  const tspans = visibleLines
+    .map((ln, idx) => `<text x="256" y="${startY + idx * lineHeight}" font-family="DejaVu Sans, Nimbus Sans, Noto Sans CJK TC, Arial, sans-serif" font-size="${fontSize}" font-weight="700" fill="#000000" text-anchor="middle">${escapeXml(ln)}</text>`)
+    .join('\n');
+
+  const svg = `<?xml version="1.0" encoding="UTF-8"?>
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <rect width="512" height="512" fill="#FFFFFF"/>
+  ${tspans}
+</svg>`;
+
+  const webpBuffer = await mediaQueue.enqueue('brat_sticker', () =>
+    sharp(Buffer.from(svg), { density: 144 })
+      .resize(512, 512, { fit: 'contain', background: { r: 255, g: 255, b: 255, alpha: 1 } })
+      .webp({ quality: 90, effort: 4 })
+      .toBuffer()
+  );
+
+  return webpBuffer;
+}
+

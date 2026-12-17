@@ -38,6 +38,7 @@ export function esc(val) {
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
 }
+export const escapeHtml = esc;
 
 export function fmtDuration(ms) {
   const totalSec = Math.max(0, Math.floor((ms || 0) / 1000));

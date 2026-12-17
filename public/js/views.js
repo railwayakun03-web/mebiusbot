@@ -1,5 +1,5 @@
-import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js?v=2.1';
-import { icon } from './icons.js?v=2.1';
+import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js?v=3.0';
+import { icon } from './icons.js?v=3.0';
 
 const MENU_CATS = [
   { id: 'general', label: 'GENERAL' },
@@ -191,7 +191,7 @@ WHATSAPP PAIRING
           ${icon('info', 'mb-icon-sm')}
           <div class="alert-body">
             <strong>Catatan Penting MEBIUSBT:</strong><br/>
-            MEBIUS mengirimkan permintaan kode kustom <code>MEBIUSBT</code> (8 karakter) melalui parameter resmi Baileys <code>requestPairingCode</code>. Apabila server WhatsApp menolak kode kustom, sistem otomatis meminta kode standar WhatsApp dan menampilkan kode asli dari server (tidak pernah dipalsukan).
+            MEBIUS mengirimkan permintaan kode kustom <code>MEBIUSBT</code> (8 karakter) melalui protokol resmi tautan perangkat WhatsApp. Apabila server WhatsApp menolak kode kustom, sistem otomatis meminta kode standar WhatsApp dan menampilkan kode asli dari server (tidak pernah dipalsukan).
             <ol style="margin:8px 0 0;padding-left:18px;">
               <li>Buka WhatsApp di HP, lalu pilih <strong>Perangkat Tertaut (Linked Devices)</strong></li>
               <li>Pilih <strong>Tautkan Perangkat</strong>, lalu <strong>Tautkan dengan nomor telepon</strong></li>
@@ -239,7 +239,7 @@ WHATSAPP PAIRING
   el.querySelector('#btnConnectWa').addEventListener('click', async () => {
     try {
       await apiRequest('/api/bot/connect', { method: 'POST', body: { force: true } });
-      toast('Socket Baileys dimulai. Tunggu QR/status.', 'ok');
+      toast('Koneksi WhatsApp dimulai. Tunggu QR/status.', 'ok');
       setTimeout(() => state.refreshCurrentTab(), 1800);
     } catch (err) { toast(err.message); }
   });
@@ -381,7 +381,7 @@ export async function renderInteractive(el) {
           <label for="interMode">Mode Pengiriman Menu</label>
           <select id="interMode" class="select">
             <option value="auto" ${mode === 'auto' ? 'selected' : ''}>AUTO (Native Flow / List Message / Teks Bernomor)</option>
-            <option value="native" ${mode === 'native' ? 'selected' : ''}>Native Flow Buttons (Baileys 7.2.3)</option>
+            <option value="native" ${mode === 'native' ? 'selected' : ''}>Native Interactive Buttons</option>
             <option value="list" ${mode === 'list' ? 'selected' : ''}>Single-Select List Message</option>
             <option value="text" ${mode === 'text' ? 'selected' : ''}>Teks Bernomor Universal (1–12)</option>
           </select>
@@ -966,7 +966,7 @@ export function renderAbout(el) {
             <tr><th>Nameservers</th><td class="mono">dns1.digitalplat.org<br/>dns2.digitalplat.org</td></tr>
             <tr><th>Subnet Referensi</th><td class="mono">208.77.246.0/23 (IP publik VPS asli diisi saat deploy)</td></tr>
             <tr><th>Target OS</th><td>Ubuntu 22.04 LTS</td></tr>
-            <tr><th>Stack</th><td>Node.js · Express · Baileys 7.2.3 · Socket.IO · SQLite · Sharp · FFmpeg · PM2 · Nginx</td></tr>
+            <tr><th>Stack</th><td>Node.js · Express · WhatsApp Engine · Socket.IO · SQLite · Sharp · FFmpeg · PM2 · Nginx</td></tr>
             <tr><th>Identitas Browser</th><td>Ubuntu 22.04 / Chrome / MEBIUS</td></tr>
             <tr><th>Pairing Request</th><td class="mono">MEBIUSBT</td></tr>
           </tbody>

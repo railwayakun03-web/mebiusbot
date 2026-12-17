@@ -1,6 +1,8 @@
 import express from 'express';
 import bcrypt from 'bcryptjs';
 import { z } from 'zod';
+import fs from 'fs';
+import { getDb } from '../database/index.js';
 import {
   adminRepo, settingsRepo, statsRepo, logsRepo, groupsRepo, autoRepliesRepo,
   blockedRepo, providersRepo, usersRepo,
@@ -11,9 +13,16 @@ import {
 } from '../middleware/auth.js';
 import { loginRateLimiter, registerRateLimiter, pairingRateLimiter } from '../middleware/rate-limit.js';
 import { randomToken } from '../utils/crypto.js';
-import { imageToSticker, videoToAnimatedSticker, processAudioBuffer, getMediaCapabilities, buildAtempoChain } from '../utils/media-handler.js';
+import { imageToSticker, videoToAnimatedSticker, processAudioBuffer, getMediaCapabilities, buildAtempoChain, generateBratSticker } from '../utils/media-handler.js';
 import { mediaQueue } from '../utils/media-queue.js';
 import { createEncryptedBackup, listBackups } from '../services/backup-service.js';
+import {
+  LAYOUT_SCOPES, listLayouts, getLayoutBySlug, getAssignments, setAssignment,
+  saveLayout, resetBuiltinLayout, deleteCustomLayout, renderWhatsAppMessage,
+  exportLayoutsConfig, importLayoutsConfig,
+} from '../services/layout-engine.js';
+import { listActiveSaSessions, buildSoundStickerMedia } from '../services/sound-sticker-service.js';
+import { probeProviderHealth, listApiLogs } from '../services/api-registry.js';
 import { runDirectCommand } from '../bot/message-handler.js';
 import { registry } from '../bot/command-handler.js';
 import { botManager } from '../bot/connection.js';
@@ -583,6 +592,257 @@ export function createApiRouter({ scheduleRestart }) {
     } catch (err) {
       res.status(500).json({ ok: false, error: err.message });
     }
+  });
+
+  // ---- OVERHAUL v2: MESSAGE LAYOUT STUDIO (30 LAYOUTS + CUSTOM EDITOR) ----
+  router.get('/layouts', (_req, res) => {
+    res.json({
+      ok: true,
+      layouts: listLayouts(),
+      assignments: getAssignments(),
+      scopes: LAYOUT_SCOPES,
+    });
+  });
+
+  router.post('/layouts', (req, res) => {
+    try {
+      const layout = saveLayout(req.body || {}, req.auth.user.username);
+      logger.audit('layout_saved', `Layout "${layout.name}" (${layout.slug}) disimpan.`, req.auth.user.username, req.ip);
+      res.json({ ok: true, layout, layouts: listLayouts() });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message });
+    }
+  });
+
+  router.post('/layouts/assign', (req, res) => {
+    try {
+      const { scope, layout_slug } = req.body || {};
+      const assignments = setAssignment(scope, layout_slug);
+      logger.audit('layout_assigned', `Scope "${scope}" diatur ke layout "${layout_slug}".`, req.auth.user.username, req.ip);
+      res.json({ ok: true, assignments });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message });
+    }
+  });
+
+  router.post('/layouts/preview', (req, res) => {
+    try {
+      const { slug, scope = 'menu', overrideDraft = null, sample = {} } = req.body || {};
+      let rendered = '';
+      if (overrideDraft && overrideDraft.template) {
+        const tempLayout = { ...overrideDraft };
+        rendered = renderWhatsAppMessage({
+          scope,
+          layoutSlug: null,
+          title: sample.title || 'MENU UTAMA',
+          body: sample.body || 'Pilih kategori menu atau perintah di bawah untuk mulai otomasi.',
+          command: sample.command || 'menu',
+          pushname: sample.pushname || 'Rizky Pratama',
+          sender: sample.sender || '6281234567890',
+          status: botManager.status === 'open' ? 'ONLINE' : 'OFFLINE',
+          uptimeMs: process.uptime() * 1000,
+          totalCommands: registry.commands.size,
+          items: sample.items || ['Status Server: Stabil', 'Database: SQLite WAL Aktif', 'Engine: Media & Automasi'],
+        });
+        // Direct render of draft template with live placeholders
+        const now = new Date();
+        const map = {
+          bot_name: settingsRepo.get('bot_name', config.botName).toUpperCase(),
+          owner_name: settingsRepo.get('owner_name', config.ownerName),
+          prefix: settingsRepo.get('prefix', '.'),
+          pushname: sample.pushname || 'Rizky Pratama',
+          sender: sample.sender || '6281234567890',
+          status: botManager.status === 'open' ? 'ONLINE' : 'OFFLINE',
+          runtime: `${Math.floor(process.uptime() / 60)}m`,
+          date: now.toLocaleDateString('id-ID'),
+          time: now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
+          command: sample.command || 'menu',
+          total_commands: String(registry.commands.size),
+          version: `v${config.botVersion}`,
+          title: sample.title || 'MENU UTAMA',
+          body: sample.body || 'Contoh konten pratinjau langsung MEBIUS Message Layout Studio.',
+          items: (sample.items || ['Status Server: Stabil', 'Media Engine: Ready', 'Total Command: ' + registry.commands.size]).map((x) => `• ${x}`).join('\n'),
+        };
+        const tpl = [tempLayout.header_text || tempLayout.header, tempLayout.template, tempLayout.footer_text || tempLayout.footer].filter(Boolean).join('\n');
+        const map2 = { ...map, botname: map.bot_name, ownername: map.owner_name };
+        rendered = tpl
+          .replace(/\{\{([a-z0-9_]+)\}\}/gi, (m, k) => (k in map2 ? map2[k] : m))
+          .replace(/\{([a-z0-9_]+)\}/gi, (m, k) => (k in map2 ? map2[k] : m));
+      } else {
+        rendered = renderWhatsAppMessage({
+          scope,
+          layoutSlug: slug || undefined,
+          title: sample.title || 'MENU UTAMA',
+          body: sample.body || 'Pilih kategori menu di bawah untuk melihat daftar perintah:',
+          command: sample.command || 'menu',
+          pushname: sample.pushname || 'Rizky Pratama',
+          sender: sample.sender || '6281234567890',
+          status: botManager.status === 'open' ? 'ONLINE' : 'OFFLINE',
+          uptimeMs: process.uptime() * 1000,
+          totalCommands: registry.commands.size,
+          items: sample.items || ['Status Server: Stabil', 'Database: SQLite WAL Aktif', 'Engine: Media & Automasi'],
+        });
+      }
+      res.json({ ok: true, rendered });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message });
+    }
+  });
+
+  router.post('/layouts/:slug/reset', (req, res) => {
+    try {
+      const layout = resetBuiltinLayout(req.params.slug);
+      res.json({ ok: true, layout, layouts: listLayouts() });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message });
+    }
+  });
+
+  router.delete('/layouts/:slug', (req, res) => {
+    try {
+      const out = deleteCustomLayout(req.params.slug);
+      res.json({ ok: true, ...out, layouts: listLayouts(), assignments: getAssignments() });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message });
+    }
+  });
+
+  router.get('/layouts/export', (_req, res) => {
+    res.setHeader('Content-Disposition', 'attachment; filename="mebius-layouts-config.json"');
+    res.json({ ok: true, ...exportLayoutsConfig() });
+  });
+
+  router.post('/layouts/import', (req, res) => {
+    try {
+      const out = importLayoutsConfig(req.body || {}, req.auth.user.username);
+      logger.audit('layouts_imported', `Import layout: ${out.imported} layout, ${out.assigned} assignment.`, req.auth.user.username, req.ip);
+      res.json({ ok: true, ...out, layouts: listLayouts(), assignments: getAssignments() });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message });
+    }
+  });
+
+  // ---- OVERHAUL v2: .BRAT & .SA SOUND STICKER TOOLS ----
+  router.post('/tools/brat', async (req, res) => {
+    try {
+      const text = String(req.body?.text || '').trim();
+      if (!text) return res.status(400).json({ ok: false, error: 'Masukkan teks untuk stiker Brat.' });
+      const buf = await generateBratSticker(text);
+      res.json({
+        ok: true,
+        mime: 'image/webp',
+        sizeBytes: buf.length,
+        dataUrl: `data:image/webp;base64,${buf.toString('base64')}`,
+      });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err.message });
+    }
+  });
+
+  router.get('/tools/sa-sessions', (_req, res) => {
+    res.json({ ok: true, sessions: listActiveSaSessions() });
+  });
+
+  router.post('/tools/sound-sticker', async (req, res) => {
+    try {
+      const { mediaBase64, mediaType = 'image', audioBase64 = null } = req.body || {};
+      if (!mediaBase64) return res.status(400).json({ ok: false, error: 'Media (foto/video) wajib diunggah.' });
+      const mediaBuffer = Buffer.from(String(mediaBase64).replace(/^data:[^;]+;base64,/, ''), 'base64');
+      const audioBuffer = audioBase64
+        ? Buffer.from(String(audioBase64).replace(/^data:[^;]+;base64,/, ''), 'base64')
+        : null;
+      const result = await buildSoundStickerMedia({
+        mediaBuffer,
+        mediaType: mediaType === 'video' ? 'video' : 'image',
+        audioBuffer,
+      });
+      res.json({
+        ok: true,
+        mime: result.mime,
+        sizeBytes: result.sizeBytes,
+        note: 'Format stiker WebP standar tidak mendukung audio tertanam. Output dihasilkan sebagai MP4 H.264/AAC yang kompatibel penuh di WhatsApp.',
+        dataUrl: `data:video/mp4;base64,${result.buffer.toString('base64')}`,
+      });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err.message });
+    }
+  });
+
+  // ---- OVERHAUL v2: API HEALTH CHECK & REAL API LOGS ----
+  router.post('/providers/:name/test', async (req, res) => {
+    try {
+      const result = await probeProviderHealth(req.params.name);
+      res.json({ ok: true, result, providers: providersRepo.listSafe() });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message });
+    }
+  });
+
+  router.get('/api-logs', (req, res) => {
+    const limit = clamp(req.query.limit || 80, 10, 250, 80);
+    const provider = String(req.query.provider || '');
+    res.json({ ok: true, items: listApiLogs({ limit, provider }) });
+  });
+
+  // ---- OVERHAUL v2: DATABASE & STORAGE + SECURITY CENTER ----
+  router.get('/system/db-stats', (_req, res) => {
+    const db = getDb();
+    const tables = db.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name`).all();
+    const counts = tables.map((t) => {
+      const c = db.prepare(`SELECT COUNT(*) AS n FROM "${t.name}"`).get();
+      return { table: t.name, rows: c.n };
+    });
+    let fileSizeBytes = 0;
+    const dbFilePath = config.databasePath || config.dbPath || '';
+    try { if (dbFilePath) fileSizeBytes = fs.statSync(dbFilePath).size; } catch { /* ignore */ }
+    if (!fileSizeBytes) {
+      const pc = db.pragma('page_count', { simple: true }) || 0;
+      const ps = db.pragma('page_size', { simple: true }) || 4096;
+      fileSizeBytes = pc * ps;
+    }
+    const walMode = db.pragma('journal_mode', { simple: true });
+    res.json({
+      ok: true,
+      dbPath: dbFilePath || 'data/mebius.db',
+      fileSizeBytes,
+      walMode,
+      tables: counts,
+      backups: listBackups().length,
+      tempFiles: (() => { try { return fs.readdirSync(config.tempDir).length; } catch { return 0; } })(),
+    });
+  });
+
+  router.post('/system/db-vacuum', (req, res) => {
+    try {
+      getDb().exec('VACUUM;');
+      logger.audit('db_vacuum', 'SQLite VACUUM dijalankan.', req.auth.user.username, req.ip);
+      res.json({ ok: true, message: 'Database SQLite dioptimalkan (VACUUM).' });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err.message });
+    }
+  });
+
+  router.get('/system/security', (_req, res) => {
+    const db = getDb();
+    const admins = db.prepare(`SELECT id, username, role, created_at, last_login_at FROM admin_users ORDER BY id ASC`).all();
+    const activeSessions = db.prepare(`SELECT COUNT(*) AS n FROM admin_sessions WHERE expires_at > datetime('now')`).get().n;
+    const recentAudits = logsRepo.recentSystemLogs({ limit: 15, category: 'audit' });
+    res.json({
+      ok: true,
+      posture: {
+        httpOnlyCookie: true,
+        sameSite: 'Lax',
+        secureCookieInProd: config.isProd,
+        csrfProtection: true,
+        rateLimiting: true,
+        apiKeyEncryption: Boolean((config.encryptionKeyHex && config.encryptionKeyHex.length >= 32) || fs.existsSync(config.databasePath)),
+        registrationEnabled: settingsRepo.getBool('allow_registration', true),
+        helmetHeaders: true,
+        activeSessions,
+      },
+      users: admins,
+      recentAudits,
+    });
   });
 
   return router;

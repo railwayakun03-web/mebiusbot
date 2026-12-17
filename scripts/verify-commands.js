@@ -4,7 +4,7 @@ const REQUIRED_120 = [
   // A. GENERAL
   'menu','help','ping','runtime','owner','info','status','speed','profile','report',
   // B. STICKER
-  'sticker','s','toimg','tovideo','take','circle','crop','emojimix','stickerwm','stickerinfo',
+  'sticker','s','toimg','tovideo','take','circle','crop','emojimix','stickerwm','stickerinfo','brat',
   // C. AUDIO
   'tomp3','toaudio','bass','deep','nightcore','slow','fast','reverse','volume','audioinfo',
   // D. IMAGE

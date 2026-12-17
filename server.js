@@ -9,6 +9,7 @@ import { initDatabase, closeDatabase } from './src/database/index.js';
 import { adminRepo, logsRepo } from './src/database/repositories.js';
 import { registry } from './src/bot/command-handler.js';
 import { botManager } from './src/bot/connection.js';
+import { seedBuiltinLayouts } from './src/services/layout-engine.js';
 import { createApiRouter } from './src/api/routes.js';
 import { apiRateLimiter } from './src/middleware/rate-limit.js';
 import { parseSessionFromCookieHeader, hashSessionToken } from './src/middleware/auth.js';
@@ -153,6 +154,7 @@ const cleanupTimer = setInterval(() => cleanupStaleTempFiles(30 * 60 * 1000), 15
 if (cleanupTimer.unref) cleanupTimer.unref();
 
 async function bootstrap() {
+  seedBuiltinLayouts();
   const loadedCount = await registry.loadAll();
   logger.info('system', 'server_boot', `MEBIUS boot dengan ${loadedCount} command aktif.`);
 
