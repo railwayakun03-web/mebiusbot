@@ -278,6 +278,11 @@ export class CommandRegistry {
       lines.push('_Ket: [O] Owner • [A] Admin • [API] Butuh API Key_');
     }
     lines.push(footer);
+    // Always promote configured website domain in every .allmenu output
+    const site = _settingsRepoRef ? String(_settingsRepoRef.get('bot_website', 'https://mebiusbot.dpdns.org') || 'https://mebiusbot.dpdns.org').trim() : 'https://mebiusbot.dpdns.org';
+    if (site && !footer.includes(site.replace(/^https?:\/\//, ''))) {
+      lines.push(`Website: ${site}`);
+    }
     return lines.join('\n');
   }
 }

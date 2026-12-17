@@ -3,34 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MEBIUS — WhatsApp Automation System</title>
-  <meta name="description" content="MEBIUS adalah platform otomasi WhatsApp modern dengan 121 command modular, Native Sound Sticker (WebP + Opus), generator stiker Brat, 30 Message Layout Studio, Allmenu Designer, dan integrasi Gemini 2.0 hingga 4." />
-  <meta name="keywords" content="MEBIUS, WhatsApp Automation, Sound Sticker WebP, Brat Sticker, Message Layout Studio, Allmenu Designer, Gemini 4, BimzOfficial" />
+  <title>MEBIUS — Panel &amp; Website Resmi Bot WhatsApp</title>
+  <meta name="description" content="Website resmi MEBIUS (mebiusbot.dpdns.org) untuk mengelola bot WhatsApp, pairing perangkat, 121 perintah siap pakai, tampilan menu yang bisa diatur, serta integrasi REST API." />
+  <meta name="keywords" content="MEBIUS, Bot WhatsApp Indonesia, mebiusbot.dpdns.org, Panel Bot WA, Stiker WhatsApp, Downloader TikTok IG, BimzOfficial" />
   <meta name="author" content="BimzOfficial" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://mebiusbot.dpdns.org/" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://mebiusbot.dpdns.org/" />
-  <meta property="og:title" content="MEBIUS — WhatsApp Automation System" />
-  <meta property="og:description" content="Otomasi WhatsApp bergaya Liquid Glass dengan 121 command, Native Sound Sticker (WebP + Opus), Allmenu Designer, 30 layout pesan, dan dukungan model Gemini 2.0–4." />
+  <meta property="og:title" content="MEBIUS — Website Resmi Bot WhatsApp" />
+  <meta property="og:description" content="Kelola bot WhatsApp dari browser: pairing cepat, 121 perintah, tampilan menu dan allmenu rapi lengkap dengan banner gambar serta audio pilihan." />
   <meta property="og:image" content="https://mebiusbot.dpdns.org/assets/hero-energy.svg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="MEBIUS — WhatsApp Automation System" />
-  <meta name="twitter:description" content="Otomasi WhatsApp modern dengan Native Sound Sticker, Allmenu Designer, 30 layout pesan, dan control panel real-time." />
+  <meta name="twitter:title" content="MEBIUS — Website Resmi Bot WhatsApp" />
+  <meta name="twitter:description" content="Panel kontrol web ringan untuk bot WhatsApp pribadi dan grup." />
   <meta name="twitter:image" content="https://mebiusbot.dpdns.org/assets/hero-energy.svg" />
   <meta name="theme-color" content="#dc2626" />
-  <link rel="icon" type="image/svg+xml" href="/assets/logo-mebius.svg?v=3.2" />
-  <link rel="stylesheet" href="/css/theme.css?v=3.2" />
-  <link rel="stylesheet" href="/css/liquid-glass.css?v=3.2" />
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-mebius.svg?v=3.3" />
+  <link rel="stylesheet" href="/css/theme.css?v=3.3" />
+  <link rel="stylesheet" href="/css/liquid-glass.css?v=3.3" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "MEBIUS WhatsApp Automation",
+    "name": "MEBIUS",
     "applicationCategory": "CommunicationApplication",
     "operatingSystem": "Web, Linux",
     "url": "https://mebiusbot.dpdns.org/",
-    "description": "Platform otomasi WhatsApp pribadi dengan 121 command modular, Native Sound Sticker (WebP + Opus), Allmenu Designer, 30 Message Layout Studio, dan Gemini 2.0–4 AI integration.",
+    "description": "Website dan panel kontrol bot WhatsApp MEBIUS buatan BimzOfficial.",
     "author": { "@type": "Person", "name": "BimzOfficial" }
   }
   </script>
@@ -38,7 +38,6 @@
 <body class="lg-page">
   <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
 
-  <!-- Ambient luminous orbs refracted by iPhone Liquid Glass layers -->
   <div class="lg-ambient" aria-hidden="true">
     <div class="lg-orb lg-orb-1"></div>
     <div class="lg-orb lg-orb-2"></div>
@@ -46,25 +45,25 @@
     <div class="lg-orb lg-orb-4"></div>
   </div>
 
-  <!-- Floating iPhone-Style Liquid Glass Pill Navbar -->
+  <!-- Floating Pill Navbar -->
   <div class="lg-nav-wrap">
     <header class="lg-nav">
       <a href="/" class="lg-nav-brand">
-        <img src="/assets/logo-mebius.svg?v=3.2" width="34" height="34" alt="MEBIUS" />
+        <img src="/assets/logo-mebius.svg?v=3.3" width="34" height="34" alt="MEBIUS" />
         <div>
           <div class="lg-nav-brand-name">MEBIUS</div>
-          <div class="lg-nav-brand-sub">Automation OS v3.1</div>
+          <div class="lg-nav-brand-sub">mebiusbot.dpdns.org</div>
         </div>
       </a>
       <nav class="lg-nav-links" aria-label="Navigasi Utama">
-        <a href="#highlights">Unggulan</a>
-        <a href="#features">Arsitektur</a>
-        <a href="#commands">121 Commands</a>
-        <a href="#quickstart">Cara Mulai</a>
+        <a href="#tentang">Tentang</a>
+        <a href="#fitur">Fitur</a>
+        <a href="#daftar-perintah">Daftar Perintah</a>
+        <a href="#mulai">Cara Pakai</a>
       </nav>
       <div class="lg-nav-actions">
         <a href="/dashboard#register" class="lg-btn lg-btn-glass lg-btn-sm">Daftar</a>
-        <a href="/dashboard" class="lg-btn lg-btn-primary lg-btn-sm">Masuk Dashboard</a>
+        <a href="/dashboard" class="lg-btn lg-btn-primary lg-btn-sm">Masuk Panel</a>
       </div>
     </header>
   </div>
@@ -78,47 +77,47 @@
             <span class="dot offline" id="liveDot"></span>
             <span id="liveBadgeText">MEMERIKSA STATUS...</span>
           </div>
-          <h1 data-reveal="up" data-delay="60">
-            Otomasi WhatsApp.<br />
-            <span class="accent">Lebih Rapi &amp; Hidup.</span>
+          <h1 data-reveal="up" data-delay="50">
+            Panel Web untuk<br />
+            <span class="accent">Bot WhatsApp Kamu.</span>
           </h1>
-          <p class="lg-hero-lead" data-reveal="up" data-delay="120">
-            Control panel modern bergaya Liquid Glass untuk mengoperasikan 121 command modular, <strong>Native Sound Sticker (WebP + Opus)</strong>, desainer <strong>.allmenu</strong> anti-berantakan, dan pemilihan model AI <strong>Gemini 2.0–4</strong> secara nyata.
+          <p class="lg-hero-lead" data-reveal="up" data-delay="100">
+            Selamat datang di <strong>mebiusbot.dpdns.org</strong> — website resmi MEBIUS buat ngatur bot WhatsApp langsung dari HP atau laptop. Mulai dari pairing nomor, atur tampilan menu pakai gambar &amp; audio sendiri, sampai kelola grup dan API tanpa ribet edit file di server.
           </p>
-          <div class="lg-hero-cta" data-reveal="up" data-delay="180">
+          <div class="lg-hero-cta" data-reveal="up" data-delay="150">
             <a href="/dashboard" class="lg-btn lg-btn-primary lg-btn-lg">
               <svg class="mb-icon mb-icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
-              Buka Dashboard
+              Masuk Dashboard
             </a>
             <a href="/dashboard#register" class="lg-btn lg-btn-glass lg-btn-lg">
               <svg class="mb-icon mb-icon-sm" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-              Buat Akun Baru
+              Buat Akun
             </a>
           </div>
-          <div class="lg-hero-trust" data-reveal="up" data-delay="240">
+          <div class="lg-hero-trust" data-reveal="up" data-delay="200">
             <span class="lg-trust-chip">
               <svg class="mb-icon mb-icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              Pairing MEBIUSBT
+              Ringan &amp; cepat dibuka di HP
             </span>
             <span class="lg-trust-chip">
               <svg class="mb-icon mb-icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              Enkripsi AES-256-GCM
+              Pairing kode MEBIUSBT &amp; QR
             </span>
             <span class="lg-trust-chip">
               <svg class="mb-icon mb-icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-              SQLite WAL + Live Logs
+              API Key tersimpan terenkripsi
             </span>
           </div>
         </div>
 
-        <!-- iPhone Liquid Glass Interactive Preview Card -->
-        <div class="lg-device-stage" data-parallax="0.06" data-reveal="scale" data-delay="120">
+        <!-- Preview Phone Mockup -->
+        <div class="lg-device-stage" data-reveal="scale" data-delay="100">
           <div class="lg-float-chip lg-float-chip-1">
-            <svg class="mb-icon mb-icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-            .sa Native WebP + Opus
+            <svg class="mb-icon mb-icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+            Banner &amp; Audio Menu
           </div>
 
-          <div class="lg-iphone" aria-label="Pratinjau Antarmuka Bot MEBIUS">
+          <div class="lg-iphone" aria-label="Contoh Tampilan Bot MEBIUS">
             <div class="lg-iphone-screen">
               <div class="lg-dynamic-island"><span class="lg-di-dot"></span></div>
 
@@ -127,32 +126,16 @@
                   <div class="lg-iphone-avatar">M</div>
                   <div>
                     <div class="lg-iphone-title">MEBIUS Bot</div>
-                    <div class="lg-iphone-sub">Active &middot; Real-time</div>
+                    <div class="lg-iphone-sub">mebiusbot.dpdns.org</div>
                   </div>
                 </div>
-                <span class="lg-mini-pill">v3.1</span>
+                <span class="lg-mini-pill">Aktif</span>
               </div>
 
               <div class="lg-mock-widget">
                 <div class="lg-mock-label">
-                  <span>Sound Sticker (.sa)</span>
-                  <span style="color:#059669;">WebP &middot; 32k Opus</span>
-                </div>
-                <div class="lg-mock-row">
-                  <div class="lg-mock-thumb">WEBP</div>
-                  <div style="flex:1;min-width:0;">
-                    <div style="font-size:0.78rem;font-weight:750;color:#0f172a;">Stiker Bersuara Asli</div>
-                    <div class="lg-wave" aria-hidden="true">
-                      <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="lg-mock-widget">
-                <div class="lg-mock-label">
-                  <span>Allmenu &middot; Tree Clean</span>
-                  <span style="color:#2563eb;">6 Presets</span>
+                  <span>Tampilan .allmenu</span>
+                  <span style="color:#2563eb;">6 Pilihan</span>
                 </div>
                 <div class="lg-mock-code">┌─ 01. GENERAL (10)
 ├ .menu        .help
@@ -160,14 +143,24 @@
 └ .owner       .status</div>
               </div>
 
+              <div class="lg-mock-widget">
+                <div class="lg-mock-label">
+                  <span>Downloader &amp; Info</span>
+                  <span style="color:#059669;">Terhubung</span>
+                </div>
+                <div style="font-size:0.78rem;color:#334155;line-height:1.45;">
+                  TikTok, Instagram, Facebook, X, Pinterest, MediaFire, cuaca, gempa BMKG &amp; jadwal sholat.
+                </div>
+              </div>
+
               <div class="lg-mock-widget" style="margin-bottom:0;">
                 <div class="lg-mock-label">
-                  <span>AI Engine</span>
-                  <span style="color:#dc2626;">Live Switch</span>
+                  <span>Atur dari Website</span>
+                  <span style="color:#dc2626;">Langsung</span>
                 </div>
                 <div style="display:flex;justify-content:space-between;align-items:center;">
-                  <strong style="font-size:0.8rem;color:#0f172a;">gemini-4-hydrogen</strong>
-                  <span class="lg-mini-pill" style="background:rgba(209,250,229,0.85);color:#047857;">GA Free</span>
+                  <strong style="font-size:0.79rem;color:#0f172a;">Foto galeri + musik menu</strong>
+                  <span class="lg-mini-pill" style="background:rgba(209,250,229,0.9);color:#047857;">Siap</span>
                 </div>
               </div>
 
@@ -177,7 +170,7 @@
 
           <div class="lg-float-chip lg-float-chip-2">
             <svg class="mb-icon mb-icon-sm" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            30 Layout + 6 Allmenu
+            121 Perintah Siap Pakai
           </div>
         </div>
       </div>
@@ -188,82 +181,82 @@
       <div class="container">
         <div class="lg-metrics-grid">
           <div class="glass lg-metric-card" data-reveal="up" data-delay="0">
-            <div class="lg-metric-k">Commands</div>
+            <div class="lg-metric-k">Total Perintah</div>
             <div class="lg-metric-v" id="metaCommands" data-count="121">121</div>
-            <div class="lg-metric-s">12 kategori modular aktif</div>
+            <div class="lg-metric-s">Terbagi dalam 12 kategori</div>
           </div>
-          <div class="glass lg-metric-card" data-reveal="up" data-delay="50">
-            <div class="lg-metric-k">Templates</div>
+          <div class="glass lg-metric-card" data-reveal="up" data-delay="40">
+            <div class="lg-metric-k">Desain Pesan</div>
             <div class="lg-metric-v">30 + 6</div>
-            <div class="lg-metric-s">Message Layout &amp; Allmenu presets</div>
+            <div class="lg-metric-s">Template &amp; gaya allmenu</div>
           </div>
-          <div class="glass lg-metric-card" data-reveal="up" data-delay="100">
-            <div class="lg-metric-k">Sound Sticker</div>
-            <div class="lg-metric-v">WebP</div>
-            <div class="lg-metric-s">Audio Ogg/Opus native &le;1 MB</div>
+          <div class="glass lg-metric-card" data-reveal="up" data-delay="80">
+            <div class="lg-metric-k">Media Menu</div>
+            <div class="lg-metric-v">Foto &amp; MP3</div>
+            <div class="lg-metric-s">Pasang banner + suara sendiri</div>
           </div>
-          <div class="glass lg-metric-card" data-reveal="up" data-delay="150">
-            <div class="lg-metric-k">Server Uptime</div>
+          <div class="glass lg-metric-card" data-reveal="up" data-delay="120">
+            <div class="lg-metric-k">Waktu Jalan</div>
             <div class="lg-metric-v" id="metaUptime">—</div>
-            <div class="lg-metric-s">Live status &amp; Socket.IO</div>
+            <div class="lg-metric-s">Pantau langsung dari panel</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- V3.1 SIGNATURE HIGHLIGHTS TRIO -->
-    <section class="lg-section" id="highlights">
+    <!-- TENTANG WEBSITE -->
+    <section class="lg-section" id="tentang">
       <div class="container">
         <div class="lg-section-head" data-reveal="up">
-          <span class="lg-eyebrow">NEW IN V3.1</span>
-          <h2>Tiga Fitur Inti yang Diperbarui Total</h2>
-          <p>Didesain agar hasil di WhatsApp benar-benar rapi, responsif, dan terkonfigurasi secara nyata dari control panel.</p>
+          <span class="lg-eyebrow">Tentang Website</span>
+          <h2>Satu Tempat buat Ngatur Bot Sendiri</h2>
+          <p>Semua pengaturan bot WhatsApp MEBIUS diringkas di website ini supaya gampang dicek dan diubah kapan saja.</p>
         </div>
 
         <div class="lg-trio">
           <article class="glass lg-feature-hero" data-reveal="up" data-delay="0">
-            <span class="lg-fh-badge red">Native Protocol</span>
-            <h3>Stiker Bersuara Asli (.sa)</h3>
-            <p>Kirim foto, video bersuara, atau stiker — sistem mengonversinya menjadi stiker <strong>WebP 512&times;512</strong> berpadu audio <strong>mono Ogg/Opus</strong> (&le;1 MB, &le;30 detik) langsung terbaca sebagai Sound Sticker WhatsApp, bukan video.</p>
+            <span class="lg-fh-badge red">Menu Kustom</span>
+            <h3>Pasang Gambar &amp; Audio di Menu</h3>
+            <p>Upload foto dari galeri HP dan file lagu atau suara langsung dari dashboard. Setiap kali ada yang ketik <code>.menu</code> atau <code>.allmenu</code>, bot otomatis mengirim gambar dan audio pilihanmu lengkap dengan link website ini.</p>
             <div class="lg-fh-meta">
-              <span class="lg-fh-chip">WebP EXIF</span>
-              <span class="lg-fh-chip">2-Pass Opus</span>
-              <span class="lg-fh-chip">Reply Ganti Audio</span>
+              <span class="lg-fh-chip">PNG / JPG / WebP</span>
+              <span class="lg-fh-chip">MP3 / OGG / WAV</span>
+              <span class="lg-fh-chip">Bisa Mode VN</span>
             </div>
           </article>
 
-          <article class="glass lg-feature-hero" data-reveal="up" data-delay="70">
-            <span class="lg-fh-badge blue">Anti Berantakan</span>
-            <h3>.allmenu Layout Designer</h3>
-            <p>Ubah struktur katalog 121 command kapan saja dengan 6 preset rapi: <em>Tree Clean 2-Kolom</em>, <em>Box Grid</em>, <em>Minimal List</em>, <em>Numbered Table</em>, <em>Cyber Index</em>, dan <em>Compact</em> lengkap dengan preview HP real-time.</p>
+          <article class="glass lg-feature-hero" data-reveal="up" data-delay="60">
+            <span class="lg-fh-badge blue">Rapi di HP</span>
+            <h3>Atur Bentuk .allmenu Sendiri</h3>
+            <p>Tidak suka daftar perintah yang kepanjangan? Pilih 6 gaya tampilan rapi mulai dari pohon 2 kolom, kotak, list minimalis, tabel bernomor, sampai format ringkas — tinggal klik dan lihat hasilnya di pratinjau HP.</p>
             <div class="lg-fh-meta">
-              <span class="lg-fh-chip">6 Presets</span>
-              <span class="lg-fh-chip">Toggle Deskripsi</span>
+              <span class="lg-fh-chip">6 Gaya</span>
               <span class="lg-fh-chip">Filter Kategori</span>
+              <span class="lg-fh-chip">Footer Website</span>
             </div>
           </article>
 
-          <article class="glass lg-feature-hero" data-reveal="up" data-delay="140">
-            <span class="lg-fh-badge green">Real Live Switch</span>
-            <h3>AI Settings Gemini 2.0–4</h3>
-            <p>Pilih model nyata langsung dari dashboard — mulai dari <strong>Gemini 4 Hydrogen, Neon, Carbon, Argon</strong>, seluruh seri <strong>3.x &amp; 2.5</strong>, hingga <strong>fetch daftar model live</strong> langsung dari API key Anda serta pengujian prompt instan.</p>
+          <article class="glass lg-feature-hero" data-reveal="up" data-delay="120">
+            <span class="lg-fh-badge green">Multi Provider</span>
+            <h3>Siap Pakai dengan Banyak API</h3>
+            <p>Selain Gemini (seri 2.0 sampai 4) dan OpenAI, bot juga mendukung fallback dari layanan <strong>RESTAPIBIMZ v2</strong> dan <strong>yanz.api</strong> untuk downloader sosial media, cuaca, gempa BMKG, jadwal sholat, dan penerjemah.</p>
             <div class="lg-fh-meta">
-              <span class="lg-fh-chip">Thinking Level</span>
-              <span class="lg-fh-chip">Live Fetch</span>
-              <span class="lg-fh-chip">Test Prompt</span>
+              <span class="lg-fh-chip">RESTAPIBIMZ v2</span>
+              <span class="lg-fh-chip">yanz.api</span>
+              <span class="lg-fh-chip">Gemini &amp; OpenAI</span>
             </div>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- CORE BENTO ARCHITECTURE -->
-    <section class="lg-section" id="features">
+    <!-- FITUR UTAMA -->
+    <section class="lg-section" id="fitur">
       <div class="container">
         <div class="lg-section-head" data-reveal="up">
-          <span class="lg-eyebrow">SYSTEM ARCHITECTURE</span>
-          <h2>Fondasi Produksi Nyata &amp; Aman</h2>
-          <p>Setiap kontrol di dashboard langsung terhubung ke SQLite WAL, engine media, dan Socket.IO tanpa data tiruan.</p>
+          <span class="lg-eyebrow">Fitur Panel</span>
+          <h2>Apa Saja yang Ada di Dashboard?</h2>
+          <p>Ringkas, jelas, dan langsung terhubung ke bot yang sedang berjalan.</p>
         </div>
 
         <div class="lg-bento">
@@ -271,68 +264,68 @@
             <div class="lg-ico-box">
               <svg class="mb-icon mb-icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             </div>
-            <h3>Pairing Resmi MEBIUSBT</h3>
-            <p>Tautkan nomor WhatsApp dengan kode 8 karakter resmi atau scan QR langsung dari tab Connect di dashboard.</p>
+            <h3>Koneksi Nomor WhatsApp</h3>
+            <p>Masukkan nomor lalu tautkan lewat kode 8 digit MEBIUSBT atau scan QR tanpa perlu membuka terminal server.</p>
           </article>
 
-          <article class="glass lg-bento-card" data-reveal="up" data-delay="50">
+          <article class="glass lg-bento-card" data-reveal="up" data-delay="40">
             <div class="lg-ico-box">
               <svg class="mb-icon mb-icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2.5"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
             </div>
-            <h3>Media Engine Sharp &amp; FFmpeg</h3>
-            <p>Stiker Brat 512&times;512 instan, WebP animasi adaptif, 2-pass Opus audio, efek bass/nightcore, dan kompresi video.</p>
+            <h3>Olahan Stiker &amp; Audio</h3>
+            <p>Bikin stiker dari foto/video, stiker teks brat, ganti watermark paket, hingga efek bass dan nightcore langsung di server.</p>
           </article>
 
-          <article class="glass lg-bento-card" data-reveal="up" data-delay="100">
+          <article class="glass lg-bento-card" data-reveal="up" data-delay="80">
             <div class="lg-ico-box">
               <svg class="mb-icon mb-icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M12 18h.01"/></svg>
             </div>
-            <h3>30 Message Layout Studio</h3>
-            <p>Editor visual dengan simulator smartphone WhatsApp, ekspor/impor JSON, dan assignment per scope command.</p>
+            <h3>30 Template Pesan</h3>
+            <p>Ubah gaya balasan untuk menu, help, ping, runtime, dan owner dengan pratinjau langsung sebelum diterapkan.</p>
           </article>
 
           <article class="glass lg-bento-card" data-reveal="up" data-delay="0">
             <div class="lg-ico-box">
               <svg class="mb-icon mb-icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
             </div>
-            <h3>Keamanan Berlapis</h3>
-            <p>Cookie HTTP-only, bcrypt, proteksi CSRF, rate limiter, enkripsi API Key AES-256-GCM, dan Security Center live.</p>
+            <h3>Aman &amp; Terkunci</h3>
+            <p>Login cookie aman, proteksi CSRF, dan semua API Key disimpan terenkripsi supaya tidak tampil lagi dalam bentuk teks biasa.</p>
           </article>
 
-          <article class="glass lg-bento-card" data-reveal="up" data-delay="50">
+          <article class="glass lg-bento-card" data-reveal="up" data-delay="40">
             <div class="lg-ico-box">
               <svg class="mb-icon mb-icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
             </div>
-            <h3>SQLite WAL &amp; Backup</h3>
-            <p>Database ringan dengan statistik tabel real-time, optimasi VACUUM, serta backup arsip terenkripsi sekali klik.</p>
+            <h3>Data Grup &amp; Backup</h3>
+            <p>Atur welcome message, anti-link, auto-reply, cek isi database, dan buat cadangan data terenkripsi kapan pun dibutuhkan.</p>
           </article>
 
-          <article class="glass lg-bento-card" data-reveal="up" data-delay="100">
+          <article class="glass lg-bento-card" data-reveal="up" data-delay="80">
             <div class="lg-ico-box">
               <svg class="mb-icon mb-icon-lg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
             </div>
-            <h3>Terminal &amp; Socket.IO</h3>
-            <p>Uji command langsung dari browser, pantau kesehatan API provider, dan terima log aktivitas bot secara instan.</p>
+            <h3>Tes Perintah &amp; Log</h3>
+            <p>Coba jalankan perintah dari browser dan pantau aktivitas masuk keluar bot secara langsung lewat log.</p>
           </article>
         </div>
       </div>
     </section>
 
-    <!-- 121 COMMANDS CATALOG -->
-    <section class="lg-section" id="commands">
+    <!-- DAFTAR PERINTAH -->
+    <section class="lg-section" id="daftar-perintah">
       <div class="container">
         <div class="lg-section-head" data-reveal="up">
-          <span class="lg-eyebrow">12 CATEGORIES &middot; 121 COMMANDS</span>
-          <h2>Katalog Lengkap Command MEBIUS</h2>
-          <p>Pilih filter untuk meninjau kelompok perintah. Semua tampilan di WhatsApp dapat diatur lewat <strong>Allmenu Designer</strong>.</p>
+          <span class="lg-eyebrow">12 Kategori</span>
+          <h2>Daftar Perintah Bot MEBIUS</h2>
+          <p>Pilih kelompok di bawah buat lihat contoh perintah. Di WhatsApp, susunan lengkapnya bisa diatur dari halaman Allmenu Designer.</p>
         </div>
 
-        <div class="lg-filter-bar" role="tablist" aria-label="Filter Kategori Command">
+        <div class="lg-filter-bar" role="tablist" aria-label="Filter Kategori">
           <button type="button" class="filter-chip lg-filter-chip active" data-filter="all">Semua (12)</button>
-          <button type="button" class="filter-chip lg-filter-chip" data-filter="media">Media &amp; Downloader</button>
+          <button type="button" class="filter-chip lg-filter-chip" data-filter="media">Media &amp; Download</button>
           <button type="button" class="filter-chip lg-filter-chip" data-filter="group">Grup &amp; Otomasi</button>
           <button type="button" class="filter-chip lg-filter-chip" data-filter="smart">AI, Utility &amp; Fun</button>
-          <button type="button" class="filter-chip lg-filter-chip" data-filter="core">General &amp; Owner</button>
+          <button type="button" class="filter-chip lg-filter-chip" data-filter="core">Umum &amp; Owner</button>
         </div>
 
         <div class="lg-cmd-grid" id="commandCatalog">
@@ -347,45 +340,45 @@
           <div class="glass lg-cat-card" data-group="smart"><div class="lg-cat-head"><strong>Fun &amp; Games</strong><span class="badge badge-gray">10</span></div><small>.joke .quotes .fact .motivasi .pantun .puisi .tebakgambar .tebakkata .truth .dare</small></div>
           <div class="glass lg-cat-card" data-group="smart"><div class="lg-cat-head"><strong>AI Tools</strong><span class="badge badge-gray">10</span></div><small>.ai .ask .translate .summarize .grammar .rewrite .code .explain .caption .story</small></div>
           <div class="glass lg-cat-card" data-group="smart"><div class="lg-cat-head"><strong>Utility</strong><span class="badge badge-gray">10</span></div><small>.calculator .shortlink .qr .readqr .weather .currency .time .calendar .password .base64</small></div>
-          <div class="glass lg-cat-card" data-group="core"><div class="lg-cat-head"><strong>Owner &amp; System</strong><span class="badge badge-red">10</span></div><small>.setprefix .setname .setbio .maintenance .block .unblock .restart .backup .logs .sa</small></div>
+          <div class="glass lg-cat-card" data-group="core"><div class="lg-cat-head"><strong>Owner &amp; System</strong><span class="badge badge-red">10</span></div><small>.setprefix .setname .setbio .maintenance .block .unblock .restart .backup .logs .allmenu</small></div>
         </div>
       </div>
     </section>
 
-    <!-- QUICKSTART & CTA -->
-    <section class="lg-section" id="quickstart">
+    <!-- CARA MULAI -->
+    <section class="lg-section" id="mulai">
       <div class="container">
         <div class="lg-section-head" data-reveal="up">
-          <span class="lg-eyebrow">QUICK START</span>
+          <span class="lg-eyebrow">Cara Pakai</span>
           <h2>Mulai dalam 3 Langkah</h2>
-          <p>Alur sederhana dari pendaftaran hingga bot aktif melayani pesan WhatsApp.</p>
+          <p>Dari buat akun sampai bot aktif jalan di WhatsApp.</p>
         </div>
 
         <div class="lg-steps">
           <div class="glass lg-step" data-reveal="up" data-delay="0">
             <div class="lg-step-n">01</div>
-            <h3>Buat Akun Dashboard</h3>
-            <p>Daftar atau masuk ke panel aman untuk mengatur seluruh fitur, API key, dan layout bot.</p>
+            <h3>Masuk ke Panel</h3>
+            <p>Daftar akun baru atau login pakai akun yang sudah ada di halaman dashboard.</p>
           </div>
-          <div class="glass lg-step" data-reveal="up" data-delay="70">
+          <div class="glass lg-step" data-reveal="up" data-delay="50">
             <div class="lg-step-n">02</div>
-            <h3>Tautkan MEBIUSBT</h3>
-            <p>Buka tab <strong>Connect</strong>, masukkan nomor WhatsApp, lalu tautkan kode pairing 8 karakter atau scan QR.</p>
+            <h3>Sambungkan Nomor</h3>
+            <p>Buka menu Connect, masukkan nomor WhatsApp, lalu tautkan kode MEBIUSBT atau scan QR.</p>
           </div>
-          <div class="glass lg-step" data-reveal="up" data-delay="140">
+          <div class="glass lg-step" data-reveal="up" data-delay="100">
             <div class="lg-step-n">03</div>
-            <h3>Kustomisasi &amp; Jalankan</h3>
-            <p>Atur model Gemini, desain <code>.allmenu</code> rapi, dan nikmati stiker bersuara asli di WhatsApp.</p>
+            <h3>Atur Sesuai Selera</h3>
+            <p>Pilih gaya allmenu, pasang foto galeri dan audio untuk menu, lalu cek semua fitur bot.</p>
           </div>
         </div>
 
         <div class="lg-cta" data-reveal="scale">
           <div>
-            <h2>Siap Mengendalikan MEBIUS?</h2>
-            <p>Masuk ke control panel bergaya Liquid Glass untuk mulai pairing, mengatur model Gemini 2.0–4, dan mendesain tampilan bot Anda.</p>
+            <h2>Langsung Coba Panelnya</h2>
+            <p>Masuk ke dashboard MEBIUS untuk mengatur menu, banner gambar, audio, dan API bot WhatsApp kamu.</p>
           </div>
           <div class="lg-cta-btns">
-            <a href="/dashboard#register" class="lg-btn lg-btn-white lg-btn-lg">Buat Akun Gratis</a>
+            <a href="/dashboard#register" class="lg-btn lg-btn-white lg-btn-lg">Daftar Akun</a>
             <a href="/dashboard" class="lg-btn lg-btn-clear lg-btn-lg">Masuk Dashboard</a>
           </div>
         </div>
@@ -397,15 +390,15 @@
     <div class="container">
       <div class="glass lg-footer-inner">
         <div class="flex-gap">
-          <img src="/assets/logo-mebius.svg?v=3.2" width="22" height="22" alt="MEBIUS" />
-          <span><strong>MEBIUS</strong> &middot; WhatsApp Automation OS v3.1 &middot; <span id="footDomain">mebiusbot.dpdns.org</span></span>
+          <img src="/assets/logo-mebius.svg?v=3.3" width="22" height="22" alt="MEBIUS" />
+          <span><strong>MEBIUS</strong> &middot; <span id="footDomain">mebiusbot.dpdns.org</span></span>
         </div>
-        <div>Developed by <strong>BimzOfficial</strong> &middot; Node.js &middot; SQLite WAL &middot; Socket.IO</div>
+        <div>Dibuat oleh <strong>BimzOfficial</strong></div>
       </div>
     </div>
   </footer>
 
-  <script type="module" src="/js/animations.js?v=3.2"></script>
-  <script type="module" src="/js/landing.js?v=3.2"></script>
+  <script type="module" src="/js/animations.js?v=3.3"></script>
+  <script type="module" src="/js/landing.js?v=3.3"></script>
 </body>
 </html>

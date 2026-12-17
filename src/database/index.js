@@ -296,6 +296,20 @@ const DEFAULT_SETTINGS = [
     thinkingLevel: 'medium',
     systemPrompt: 'Kamu adalah MEBIUS, asisten AI cerdas yang menjawab dalam bahasa pengguna secara ringkas, akurat, dan membantu.',
   })],
+  ['bot_website', 'https://mebiusbot.dpdns.org'],
+  ['menu_media_config', JSON.stringify({
+    websiteUrl: 'https://mebiusbot.dpdns.org',
+    promoText: 'Website resmi: {website}',
+    menuImage: true,
+    menuAudio: true,
+    allmenuImage: true,
+    allmenuAudio: true,
+    audioPtt: false,
+    imageFile: '',
+    imageMime: '',
+    audioFile: '',
+    audioMime: '',
+  })],
 ];
 
 const DEFAULT_PROVIDERS = [
@@ -305,6 +319,8 @@ const DEFAULT_PROVIDERS = [
   ['ai', 'openrouter', 'OpenRouter', 'https://openrouter.ai/api/v1', 'openai/gpt-4o-mini', Boolean(config.providers.openrouterApiKey)],
   ['ai', 'ollama', 'Ollama (Self-Hosted)', config.providers.ollamaBaseUrl || 'http://127.0.0.1:11434', 'llama3.2', Boolean(config.providers.ollamaBaseUrl)],
   ['ai', 'custom_ai', 'Custom OpenAI-Compatible', config.providers.customAiBaseUrl || '', config.providers.aiModel || '', Boolean(config.providers.customAiBaseUrl)],
+  ['downloader', 'bimzv2', 'RESTAPIBIMZ v2 (TikTok/YT/Wiki/Cuaca/Short)', config.providers.bimzv2ApiUrl, '', Boolean(config.providers.bimzv2ApiKey)],
+  ['downloader', 'yanzapi', 'yanz.api (AIO DL/Gempa/Sholat/Translate/AI)', config.providers.yanzapiApiUrl, '', Boolean(config.providers.yanzapiApiKey)],
   ['image', 'removebg', 'Remove.bg / Rembg API', config.providers.removebgEndpoint || 'https://api.remove.bg/v1.0/removebg', '', Boolean(config.providers.removebgApiKey || config.providers.removebgEndpoint)],
   ['downloader', 'tikwm', 'TikWM Public API (TikTok)', config.providers.tikwmApiUrl, '', true],
   ['downloader', 'fxtwitter', 'FxTwitter Public API (X)', config.providers.fxtwitterApiUrl, '', true],

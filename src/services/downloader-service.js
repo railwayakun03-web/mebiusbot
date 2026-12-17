@@ -2,6 +2,7 @@ import { providersRepo } from '../database/repositories.js';
 import { config } from '../config.js';
 import { validateSafeHttpUrl, safeFetch, readBodyWithLimit, detectMagicMime } from '../utils/url-safety.js';
 import { formatBytes } from '../utils/helpers.js';
+import { bimzDownloadTikTok, yanzDownloadAio } from './external-apis.js';
 
 export function extractFirstUrl(text) {
   const m = String(text || '').match(/https?:\/\/[^\s<>'"]+/i);
@@ -100,13 +101,29 @@ export async function downloadTikTok(url) {
     }
     providersRepo.update('tikwm', { last_status: 'error' });
     const reason = data?.msg || `HTTP ${res.status}`;
-    // Try Cobalt if configured
+    // Fallback 1: RESTAPIBIMZ v2 (verified live)
+    try {
+      const b = await bimzDownloadTikTok(url);
+      if (b?.videoUrl) {
+        const media = await fetchMediaBufferChecked(b.videoUrl, ['video/']);
+        return { ...media, title: b.title, author: b.author, duration: b.duration, provider: b.provider };
+      }
+    } catch { /* fall through */ }
+    // Fallback 2: yanz.api AIO (verified live)
+    try {
+      const y = await yanzDownloadAio(url);
+      if (y?.mediaUrl) {
+        const media = await fetchMediaBufferChecked(y.mediaUrl, ['video/', 'image/']);
+        return { ...media, title: y.title, author: y.author, duration: y.duration, provider: y.provider };
+      }
+    } catch { /* fall through */ }
+    // Fallback 3: Cobalt if configured
     if (getCobaltConfig()) {
       const c = await downloadWithCobalt(url);
       const media = await fetchMediaBufferChecked(c.mediaUrl, ['video/', 'image/']);
       return { ...media, title: 'TikTok Media', author: 'Unknown', provider: 'Cobalt API' };
     }
-    throw new Error(`Provider TikTok gagal (${reason}). Konten mungkin privat, dibatasi, atau memerlukan konfigurasi COBALT_API_URL.`);
+    throw new Error(`Provider TikTok gagal (${reason}). Konten mungkin privat, dibatasi, atau memerlukan konfigurasi RESTAPIBIMZ/yanz.api/Cobalt.`);
   }
   const c = await downloadWithCobalt(url);
   const media = await fetchMediaBufferChecked(c.mediaUrl, ['video/', 'image/']);
@@ -179,6 +196,19 @@ export async function downloadPlatformViaProvider(platformName, domainRegex, url
   if (!check.valid) throw new Error(check.reason);
   if (!domainRegex.test(check.url.hostname)) {
     throw new Error(`URL bukan tautan ${platformName} yang valid.`);
+  }
+  // Try yanz.api AIO first when configured (verified live for TikTok, IG, FB, Twitter/X, Pinterest, MediaFire, GDrive, GitHub)
+  if (!options.audioOnly || /spotify|tiktok|instagram|facebook/i.test(platformName)) {
+    try {
+      const y = await yanzDownloadAio(url, { audioOnly: Boolean(options.audioOnly) });
+      if (y?.mediaUrl) {
+        const allowed = options.audioOnly ? ['audio/', 'video/'] : ['video/', 'image/', 'audio/'];
+        const media = await fetchMediaBufferChecked(y.mediaUrl, allowed);
+        return { ...media, title: y.title || '', author: y.author || '', provider: y.provider };
+      }
+    } catch {
+      // fall through cleanly to Cobalt / custom / honest config message
+    }
   }
   // Never bypass DRM / private accounts — requires configured real API provider (Cobalt / custom)
   const cobalt = getCobaltConfig();

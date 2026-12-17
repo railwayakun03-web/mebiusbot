@@ -1,6 +1,7 @@
 import { providersRepo, settingsRepo } from '../database/repositories.js';
 import { config } from '../config.js';
 import { validateSafeHttpUrl } from '../utils/url-safety.js';
+import { yanzAiDeepAi } from './external-apis.js';
 
 const AI_ORDER = ['gemini', 'openai', 'groq', 'openrouter', 'ollama', 'custom_ai'];
 
@@ -208,6 +209,18 @@ export async function runAiPrompt({
     : getActiveAiProvider();
 
   if (!provider || (provider.provider_name !== 'ollama' && provider.provider_name !== 'custom_ai' && !provider.apiKey)) {
+    // Try verified yanz.api DeepAI fallback if user hasn't configured a primary AI key
+    if (!overrideProvider) {
+      const fbStart = Date.now();
+      try {
+        const fallback = await yanzAiDeepAi(prompt);
+        if (fallback?.text) {
+          return { ...fallback, reportedModel: fallback.model, latencyMs: Date.now() - fbStart };
+        }
+      } catch {
+        // fall through to clear configuration guide
+      }
+    }
     const err = new Error(CONFIG_GUIDE);
     err.code = 'NEEDS_CONFIGURATION';
     throw err;

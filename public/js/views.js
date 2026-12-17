@@ -1,5 +1,5 @@
-import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js?v=3.2';
-import { icon } from './icons.js?v=3.2';
+import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js?v=3.3';
+import { icon } from './icons.js?v=3.3';
 
 const MENU_CATS = [
   { id: 'general', label: 'GENERAL' },
@@ -854,6 +854,31 @@ export async function renderApiSettings(el, state) {
             <button type="button" class="btn btn-primary btn-sm" id="aiTestRunBtn">${icon('bolt', 'mb-icon-sm')} Test Prompt</button>
           </div>
           <div id="aiTestOut" class="hidden" style="margin-top:10px;font-size:0.82rem;padding:10px 12px;border-radius:10px;background:#fff;border:1px solid #e2e8f0;white-space:pre-wrap;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" style="margin-top:16px;">
+      <div class="panel-header">
+        <div>
+          <h3 style="margin:0;">REST API Eksternal Terverifikasi (Fallback Fitur Bot)</h3>
+          <p class="muted" style="font-size:0.82rem;margin:3px 0 0;">Masukkan API key di kartu provider <code>bimzv2</code> &amp; <code>yanzapi</code> di bawah (atau lewat variabel env <code>BIMZV2_API_KEY</code> &amp; <code>YANZAPI_API_KEY</code>). Kunci Gemini yang sudah aktif tidak diubah.</p>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:12px;font-size:0.82rem;">
+        <div style="padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+          <strong style="color:#0f172a;">RESTAPIBIMZ v2</strong> <span class="muted">· apirestapibimzv2.vercel.app</span>
+          <div style="margin-top:6px;line-height:1.55;color:#475569;">
+            Endpoint aktif teruji:<br />
+            <code>/api/downloader/tiktok</code> · <code>/api/search/youtube</code> · <code>/api/search/wikipedia</code> · <code>/api/info/weather</code> · <code>/api/tools/shorturl</code>
+          </div>
+        </div>
+        <div style="padding:12px;border-radius:12px;background:#f8fafc;border:1px solid #e2e8f0;">
+          <strong style="color:#0f172a;">yanz.api</strong> <span class="muted">· www.yanzapi.my.id</span>
+          <div style="margin-top:6px;line-height:1.55;color:#475569;">
+            Endpoint aktif teruji:<br />
+            <code>/api/downloader/aio</code> (TikTok/IG/FB/X/Pin/MediaFire) · <code>/api/ai/deepai</code> · <code>/api/tools/translate</code> · <code>/api/info/gempa</code> · <code>/api/info/cuaca</code> · <code>/api/islami/sholat</code> · <code>/api/tools/qrcode</code>
+          </div>
         </div>
       </div>
     </div>

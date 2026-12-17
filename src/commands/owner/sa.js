@@ -4,22 +4,23 @@ import {
   clearSaSession,
   processAndSendSa,
 } from '../../services/sound-sticker-service.js';
+import { sendMenuWithMedia } from '../../services/menu-media-service.js';
 
 export default {
   order: 120,
   name: 'sa',
   category: 'owner',
-  description: 'Sound Sticker asli WhatsApp (WebP + Audio Opus native via Baileys terbaru) — .sa list untuk katalog lengkap',
+  description: 'Sound Sticker asli WhatsApp (WebP + Audio Opus native via Baileys terbaru) — .allmenu untuk katalog lengkap',
   usage: 'sa [reply foto/video/stiker | cancel | list]',
   aliases: ['allmenu', 'showall', 'catalog', 'soundsticker'],
   ownerOnly: false,
   async execute(ctx) {
     const sub = String(ctx.args?.[0] || '').toLowerCase().trim();
 
-    // Neat, customizable full catalog via .allmenu / .catalog / .sa list
+    // Neat, customizable full catalog via .allmenu / .catalog / .sa list (with optional gallery image + audio!)
     if (ctx.command === 'allmenu' || ctx.command === 'showall' || ctx.command === 'catalog' || sub === 'list' || sub === 'menu' || sub === 'all') {
       const text = ctx.registry.buildFullCatalogText(ctx.prefix);
-      await ctx.reply(text);
+      await sendMenuWithMedia(ctx, text, 'allmenu');
       return { totalCommands: ctx.registry.commands.size, mode: 'catalog' };
     }
 

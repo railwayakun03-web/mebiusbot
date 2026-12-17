@@ -1,7 +1,9 @@
 import { settingsRepo } from '../database/repositories.js';
 import { renderWhatsAppMessage } from '../services/layout-engine.js';
+import { getMenuPromoLine, getMenuMediaConfig, getMenuMediaFilePath } from '../services/menu-media-service.js';
 import { config } from '../config.js';
 import { logger } from '../utils/logger.js';
+import fs from 'fs';
 
 export const MENU_CATEGORIES = [
   { id: 'general', num: '1', label: 'GENERAL', title: 'General', icon: '⚡', desc: 'Menu, ping, info, profil & laporan' },
@@ -15,10 +17,11 @@ export const MENU_CATEGORIES = [
   { id: 'fun', num: '9', label: 'FUN', title: 'Fun & Games', icon: '🎮', desc: 'Joke, pantun, tebak gambar & kata' },
   { id: 'ai', num: '10', label: 'AI TOOLS', title: 'AI Tools', icon: '🧠', desc: 'AI chat, translate, ringkas & kode' },
   { id: 'utility', num: '11', label: 'UTILITY', title: 'Utility', icon: '🧰', desc: 'Kalkulator, QR, cuaca, kurs & sandi' },
-  { id: 'owner', num: '12', label: 'OWNER', title: 'Owner & System', icon: '👑', desc: 'Prefix, maintenance, backup & .sa' },
+  { id: 'owner', num: '12', label: 'OWNER', title: 'Owner & System', icon: '👑', desc: 'Prefix, maintenance, backup & sistem' },
 ];
 
 export function buildMenuHeaderText({ status = 'ONLINE', totalCommands = 121, uptimeMs = 0, prefix = '.', pushname = 'User', sender = '-' } = {}) {
+  const promo = getMenuPromoLine();
   return renderWhatsAppMessage({
     scope: 'menu',
     title: 'MENU UTAMA',
@@ -28,17 +31,19 @@ export function buildMenuHeaderText({ status = 'ONLINE', totalCommands = 121, up
     status,
     uptimeMs,
     totalCommands,
-    body: `Pilih kategori menu di bawah untuk melihat command (prefix *${prefix}*):`,
+    body: `Pilih kategori menu di bawah untuk melihat command (prefix *${prefix}*):\n${promo}`,
   });
 }
 
 export function buildTextFallbackMenu(headerText, prefix = '.') {
+  const promo = getMenuPromoLine();
   const lines = [headerText, ''];
   for (const cat of MENU_CATEGORIES) {
     lines.push(`${cat.num}. ${cat.icon} *${cat.label}* — ${cat.desc}`);
   }
   lines.push('');
-  lines.push(`Balas angka *1–12*, ketik *${prefix}menu <kategori>*, atau *${prefix}sa* untuk katalog lengkap 120 command.`);
+  lines.push(`Balas angka *1–12*, ketik *${prefix}menu <kategori>*, atau *${prefix}allmenu* untuk katalog lengkap.`);
+  lines.push(promo);
   return lines.join('\n');
 }
 
@@ -60,7 +65,8 @@ export function buildCategorySubmenuText(categoryId, registry, prefix = '.') {
     lines.push(`• *${prefix}${cmd.name}*${badge}\n  ${cmd.description}${cmd.usage ? `\n  _Pakai: ${prefix}${cmd.usage}_` : ''}`);
   }
   lines.push('');
-  lines.push(`Ketik *${prefix}menu* untuk kembali atau *${prefix}sa* untuk semua 120 command.`);
+  lines.push(`Ketik *${prefix}menu* untuk kembali atau *${prefix}allmenu* untuk semua command.`);
+  lines.push(getMenuPromoLine());
   return lines.join('\n');
 }
 
@@ -131,18 +137,57 @@ export async function sendInteractiveMainMenu(ctx, { headerText, registry }) {
         })),
         {
           id: 'mebius:menu:all',
-          title: '📚 SEMUA 120 COMMAND (.sa)',
-          description: 'Tampilkan katalog lengkap 120 command',
+          title: '📚 SEMUA 121 COMMAND (.allmenu)',
+          description: 'Tampilkan katalog lengkap 121 command',
         },
       ],
     },
   ];
 
   const fallbackText = buildTextFallbackMenu(headerText, prefix);
+  const mediaCfg = getMenuMediaConfig();
+  const menuImg = mediaCfg.menuImage ? getMenuMediaFilePath('image') : null;
+  const menuAud = mediaCfg.menuAudio ? getMenuMediaFilePath('audio') : null;
+  const promoLine = getMenuPromoLine();
+
+  async function sendOptionalMenuAudio() {
+    if (!menuAud || !sock || typeof sock.sendMessage !== 'function') return;
+    try {
+      await sock.sendMessage(
+        chatJid,
+        {
+          audio: fs.readFileSync(menuAud.path),
+          mimetype: menuAud.mime || 'audio/ogg; codecs=opus',
+          ptt: Boolean(mediaCfg.audioPtt),
+        },
+        { quoted: ctx.raw }
+      );
+    } catch (err) {
+      logger.warn('interactive', 'menu_audio_failed', err.message);
+    }
+  }
 
   if (!sock || typeof sock.sendMessage !== 'function' || mode === 'text') {
-    await reply(fallbackText);
-    return { mode: 'text_fallback', sent: true };
+    if (menuImg && sock && typeof sock.sendMessage === 'function') {
+      await sock.sendMessage(chatJid, { image: fs.readFileSync(menuImg.path), caption: fallbackText }, { quoted: ctx.raw });
+    } else {
+      await reply(fallbackText);
+    }
+    await sendOptionalMenuAudio();
+    return { mode: 'text_fallback', sent: true, sentImage: Boolean(menuImg), sentAudio: Boolean(menuAud) };
+  }
+
+  // If custom banner image is configured for .menu, send it cleanly above interactive menu
+  if (menuImg) {
+    try {
+      await sock.sendMessage(
+        chatJid,
+        { image: fs.readFileSync(menuImg.path), caption: `MEBIUS • ${promoLine}` },
+        { quoted: ctx.raw }
+      );
+    } catch (err) {
+      logger.warn('interactive', 'menu_image_failed', err.message);
+    }
   }
 
   // Strategy 1: Baileys 7.2.3 native interactive single_select + quick_reply buttons
@@ -154,7 +199,7 @@ export async function sendInteractiveMainMenu(ctx, { headerText, registry }) {
           interactive: {
             header: { title: `${settingsRepo.get('bot_name', config.botName)} CONTROL PANEL` },
             body: headerText,
-            footer: 'MEBIUS • BimzOfficial | Fallback: balas angka 1–12',
+            footer: `${promoLine} | Fallback: balas 1–12`,
             nativeFlow: {
               buttons: [
                 {
@@ -165,7 +210,7 @@ export async function sendInteractiveMainMenu(ctx, { headerText, registry }) {
                 {
                   type: 'quick_reply',
                   id: 'mebius:menu:all',
-                  text: '📚 Semua 120 (.sa)',
+                  text: '📚 Semua Command',
                 },
                 {
                   type: 'quick_reply',
@@ -178,7 +223,8 @@ export async function sendInteractiveMainMenu(ctx, { headerText, registry }) {
         },
         { quoted: ctx.raw }
       );
-      return { mode: 'interactive_native_flow', sent: true };
+      await sendOptionalMenuAudio();
+      return { mode: 'interactive_native_flow', sent: true, sentImage: Boolean(menuImg), sentAudio: Boolean(menuAud) };
     } catch (err) {
       logger.warn('interactive', 'native_flow_fallback', `Native interactive fallback ke list: ${err.message}`);
     }
@@ -194,13 +240,14 @@ export async function sendInteractiveMainMenu(ctx, { headerText, registry }) {
             title: `${settingsRepo.get('bot_name', config.botName)} MENU`,
             body: headerText,
             buttonText: 'Pilih Kategori',
-            footer: 'Balas angka 1–12 jika list tidak tampil',
+            footer: `${promoLine} | Balas 1–12`,
             sections,
           },
         },
         { quoted: ctx.raw }
       );
-      return { mode: 'list_message', sent: true };
+      await sendOptionalMenuAudio();
+      return { mode: 'list_message', sent: true, sentImage: Boolean(menuImg), sentAudio: Boolean(menuAud) };
     } catch (err) {
       logger.warn('interactive', 'list_fallback', `List message fallback ke text: ${err.message}`);
     }
@@ -208,5 +255,6 @@ export async function sendInteractiveMainMenu(ctx, { headerText, registry }) {
 
   // Strategy 3: Guaranteed universal numbered text fallback
   await reply(fallbackText);
-  return { mode: 'text_fallback', sent: true };
+  await sendOptionalMenuAudio();
+  return { mode: 'text_fallback', sent: true, sentImage: Boolean(menuImg), sentAudio: Boolean(menuAud) };
 }

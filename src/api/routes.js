@@ -28,6 +28,11 @@ import {
   GEMINI_MODELS, PROVIDER_MODEL_PRESETS, getAiConfig, saveAiConfig,
   fetchLiveProviderModels, runAiPrompt,
 } from '../services/ai-service.js';
+import {
+  getPublicMenuMediaState, updateMenuMediaConfig, saveMenuMediaFile,
+  deleteMenuMediaFile, getMenuMediaFilePath,
+} from '../services/menu-media-service.js';
+import { getExternalApiSummary } from '../services/external-apis.js';
 import { runDirectCommand } from '../bot/message-handler.js';
 import {
   registry, CATEGORY_ORDER, ALLMENU_STYLES, attachSettingsRepoForAllmenu,
@@ -827,6 +832,59 @@ export function createApiRouter({ scheduleRestart }) {
       ok: true,
       preview: registry.buildFullCatalogText(prefix, req.body || {}),
     });
+  });
+
+  // ---- v3.3: MENU & ALLMENU GALLERY IMAGE + AUDIO + WEBSITE PROMO ----
+  router.get('/menu-media', (_req, res) => {
+    res.json({ ok: true, state: getPublicMenuMediaState() });
+  });
+
+  router.patch('/menu-media/settings', (req, res) => {
+    try {
+      const state = updateMenuMediaConfig(req.body || {}, req.auth.user.username);
+      logger.audit('menu_media_settings', `Pengaturan promo/media menu diperbarui (${state.websiteUrl}).`, req.auth.user.username, req.ip);
+      res.json({ ok: true, state });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message });
+    }
+  });
+
+  router.post('/menu-media/upload', express.json({ limit: '16mb' }), async (req, res) => {
+    try {
+      const { kind, dataBase64 } = req.body || {};
+      if (!['image', 'audio'].includes(kind)) {
+        return res.status(400).json({ ok: false, error: 'Tipe media harus image atau audio.' });
+      }
+      if (!dataBase64 || typeof dataBase64 !== 'string') {
+        return res.status(400).json({ ok: false, error: 'File belum dipilih.' });
+      }
+      const buf = Buffer.from(dataBase64.replace(/^data:[^;]+;base64,/, ''), 'base64');
+      const state = await saveMenuMediaFile(kind, buf, req.auth.user.username);
+      res.json({ ok: true, state });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message });
+    }
+  });
+
+  router.delete('/menu-media/:kind', (req, res) => {
+    try {
+      const state = deleteMenuMediaFile(req.params.kind, req.auth.user.username);
+      res.json({ ok: true, state });
+    } catch (err) {
+      res.status(400).json({ ok: false, error: err.message });
+    }
+  });
+
+  router.get('/menu-media/file/:kind', (req, res) => {
+    const info = getMenuMediaFilePath(req.params.kind);
+    if (!info) return res.status(404).end();
+    res.setHeader('Content-Type', info.mime);
+    res.setHeader('Cache-Control', 'no-store');
+    res.sendFile(info.path);
+  });
+
+  router.get('/external-apis/status', (_req, res) => {
+    res.json({ ok: true, ...getExternalApiSummary() });
   });
 
   // ---- v3.1: REAL AI MODEL CATALOG, CONFIG & LIVE TEST ----

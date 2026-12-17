@@ -1,5 +1,5 @@
-import { apiRequest, escapeHtml, toast } from './api.js?v=3.2';
-import { icon } from './icons.js?v=3.2';
+import { apiRequest, escapeHtml, toast } from './api.js?v=3.3';
+import { icon } from './icons.js?v=3.3';
 
 function waFormatToHtml(raw) {
   let s = escapeHtml(String(raw || ''));
@@ -26,8 +26,12 @@ const CAT_LABELS = {
 };
 
 export async function renderAllmenuDesigner(container) {
-  const data = await apiRequest('/api/allmenu-config');
+  const [data, mmRes] = await Promise.all([
+    apiRequest('/api/allmenu-config'),
+    apiRequest('/api/menu-media').catch(() => ({ state: {} })),
+  ]);
   let cfg = { ...(data.config || {}) };
+  let mm = { ...(mmRes.state || {}) };
   const styles = data.styles || [];
   const categories = data.categories || Object.keys(CAT_LABELS);
 
@@ -35,8 +39,8 @@ export async function renderAllmenuDesigner(container) {
     <div class="panel">
       <div class="panel-header">
         <div>
-          <h2>Allmenu Layout Designer</h2>
-          <p class="muted" style="font-size:0.84rem;margin:3px 0 0;">Rapikan tampilan <code>.allmenu</code>, <code>.catalog</code>, dan <code>.sa list</code> di WhatsApp supaya tersusun rapi dan tidak berantakan.</p>
+          <h2>Desainer &amp; Media .allmenu / .menu</h2>
+          <p class="muted" style="font-size:0.84rem;margin:3px 0 0;">Atur tata letak <code>.allmenu</code> &amp; <code>.catalog</code>, pasang foto galeri dan audio untuk menu WhatsApp, plus promosi website resmi.</p>
         </div>
         <button class="btn btn-primary btn-sm" id="amSaveBtn">${icon('check', 'mb-icon-sm')} Simpan ke Bot</button>
       </div>
@@ -128,6 +132,66 @@ export async function renderAllmenuDesigner(container) {
         </div>
       </div>
     </div>
+
+    <!-- v3.3: Media Galeri + Audio + Promosi Website untuk .menu & .allmenu -->
+    <div class="panel" style="margin-top:18px;">
+      <div class="panel-header">
+        <div>
+          <h3 style="margin:0;">Banner Gambar, Audio &amp; Promo Website (.menu &amp; .allmenu)</h3>
+          <p class="muted" style="font-size:0.82rem;margin:3px 0 0;">Setiap kali pengguna memanggil <code>.menu</code> atau <code>.allmenu</code>, bot menyertakan gambar galeri, audio, dan alamat website Anda.</p>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" id="mmSaveSettingsBtn">Simpan Promo &amp; Toggle</button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-bottom:16px;">
+        <div class="field" style="margin:0;">
+          <label>Domain Website yang Dipromosikan</label>
+          <input class="input" id="mmWebsiteUrl" value="${escapeHtml(mm.websiteUrl || 'https://mebiusbot.dpdns.org')}" placeholder="https://mebiusbot.dpdns.org" />
+        </div>
+        <div class="field" style="margin:0;">
+          <label>Kalimat Promo (gunakan <code>{website}</code>)</label>
+          <input class="input" id="mmPromoText" value="${escapeHtml(mm.promoText || 'Website resmi: {website}')}" />
+        </div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:14px;padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;margin-bottom:16px;font-size:0.84rem;">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="mmMenuImg" ${mm.menuImage !== false ? 'checked' : ''} /> Gambar di .menu</label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="mmMenuAud" ${mm.menuAudio !== false ? 'checked' : ''} /> Audio di .menu</label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="mmAllImg" ${mm.allmenuImage !== false ? 'checked' : ''} /> Gambar di .allmenu</label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="mmAllAud" ${mm.allmenuAudio !== false ? 'checked' : ''} /> Audio di .allmenu</label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;"><input type="checkbox" id="mmPtt" ${mm.audioPtt ? 'checked' : ''} /> Kirim audio sebagai Voice Note (PTT)</label>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;">
+        <!-- Upload Gambar Galeri -->
+        <div style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;background:#f8fafc;min-width:0;">
+          <div style="font-size:0.86rem;font-weight:700;margin-bottom:8px;">Gambar Banner (dari Galeri)</div>
+          <div id="mmImgPreviewWrap" style="margin-bottom:10px;">
+            ${mm.hasImage ? `<img src="${escapeHtml(mm.imageUrl)}" alt="Banner Menu" style="width:100%;max-height:160px;object-fit:cover;border-radius:10px;border:1px solid #e2e8f0;" />` : `<div class="muted" style="font-size:0.8rem;padding:24px 12px;text-align:center;border:1px dashed #cbd5e1;border-radius:10px;background:#fff;">Belum ada gambar banner</div>`}
+          </div>
+          <input type="file" id="mmImgFile" accept="image/png,image/jpeg,image/webp" class="input" style="font-size:0.8rem;padding:8px;width:100%;" />
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary" id="mmUploadImgBtn" style="flex:1;min-width:110px;">Upload Gambar</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="mmDelImgBtn" ${mm.hasImage ? '' : 'disabled'} style="min-width:86px;">Hapus</button>
+          </div>
+          <div class="muted" style="font-size:0.72rem;margin-top:6px;">Format PNG, JPG, atau WebP (maks. 5 MB)</div>
+        </div>
+
+        <!-- Upload Audio -->
+        <div style="border:1px solid #e2e8f0;border-radius:14px;padding:16px;background:#f8fafc;min-width:0;">
+          <div style="font-size:0.86rem;font-weight:700;margin-bottom:8px;">Audio Menu (dari File)</div>
+          <div id="mmAudPreviewWrap" style="margin-bottom:10px;">
+            ${mm.hasAudio ? `<audio controls src="${escapeHtml(mm.audioUrl)}" style="width:100%;height:40px;"></audio><div class="muted" style="font-size:0.74rem;margin-top:4px;">${Math.round((mm.audioBytes || 0) / 1024)} KB · Ogg/Opus</div>` : `<div class="muted" style="font-size:0.8rem;padding:24px 12px;text-align:center;border:1px dashed #cbd5e1;border-radius:10px;background:#fff;">Belum ada file audio</div>`}
+          </div>
+          <input type="file" id="mmAudFile" accept="audio/*" class="input" style="font-size:0.8rem;padding:8px;width:100%;" />
+          <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-sm btn-primary" id="mmUploadAudBtn" style="flex:1;min-width:110px;">Upload Audio</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="mmDelAudBtn" ${mm.hasAudio ? '' : 'disabled'} style="min-width:86px;">Hapus</button>
+          </div>
+          <div class="muted" style="font-size:0.72rem;margin-top:6px;">Format MP3, OGG, WAV, M4A (maks. 10 MB, dikonversi ke Opus)</div>
+        </div>
+      </div>
+    </div>
   `;
 
   function collectDraft() {
@@ -202,5 +266,112 @@ export async function renderAllmenuDesigner(container) {
     } finally {
       btn.disabled = false;
     }
+  });
+
+  // ---- v3.3 Menu Media + Website Promo handlers ----
+  function syncMediaPreviews(nextState) {
+    mm = { ...nextState };
+    const iw = container.querySelector('#mmImgPreviewWrap');
+    const aw = container.querySelector('#mmAudPreviewWrap');
+    if (iw) {
+      iw.innerHTML = mm.hasImage
+        ? `<img src="${escapeHtml(mm.imageUrl)}" alt="Banner Menu" style="width:100%;max-height:110px;object-fit:cover;border-radius:8px;border:1px solid #e2e8f0;" />`
+        : `<div class="muted" style="font-size:0.75rem;padding:16px 8px;text-align:center;border:1px dashed #cbd5e1;border-radius:8px;">Belum ada gambar</div>`;
+    }
+    if (aw) {
+      aw.innerHTML = mm.hasAudio
+        ? `<audio controls src="${escapeHtml(mm.audioUrl)}" style="width:100%;height:34px;"></audio><div class="muted" style="font-size:0.68rem;margin-top:2px;">${Math.round((mm.audioBytes || 0) / 1024)} KB · Opus</div>`
+        : `<div class="muted" style="font-size:0.75rem;padding:16px 8px;text-align:center;border:1px dashed #cbd5e1;border-radius:8px;">Belum ada audio</div>`;
+    }
+    const delImg = container.querySelector('#mmDelImgBtn');
+    const delAud = container.querySelector('#mmDelAudBtn');
+    if (delImg) delImg.disabled = !mm.hasImage;
+    if (delAud) delAud.disabled = !mm.hasAudio;
+  }
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result || ''));
+      reader.onerror = () => reject(new Error('Gagal membaca file.'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  container.querySelector('#mmSaveSettingsBtn')?.addEventListener('click', async () => {
+    const btn = container.querySelector('#mmSaveSettingsBtn');
+    btn.disabled = true;
+    try {
+      const res = await apiRequest('/api/menu-media/settings', {
+        method: 'PATCH',
+        body: {
+          websiteUrl: container.querySelector('#mmWebsiteUrl').value.trim(),
+          promoText: container.querySelector('#mmPromoText').value.trim(),
+          menuImage: container.querySelector('#mmMenuImg').checked,
+          menuAudio: container.querySelector('#mmMenuAud').checked,
+          allmenuImage: container.querySelector('#mmAllImg').checked,
+          allmenuAudio: container.querySelector('#mmAllAud').checked,
+          audioPtt: container.querySelector('#mmPtt').checked,
+        },
+      });
+      syncMediaPreviews(res.state);
+      toast('Pengaturan promo website & toggle media disimpan!', 'ok');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  container.querySelector('#mmUploadImgBtn')?.addEventListener('click', async () => {
+    const input = container.querySelector('#mmImgFile');
+    if (!input.files?.length) return toast('Pilih gambar dari galeri dulu.', 'error');
+    const btn = container.querySelector('#mmUploadImgBtn');
+    btn.disabled = true;
+    try {
+      const dataBase64 = await fileToBase64(input.files[0]);
+      const res = await apiRequest('/api/menu-media/upload', { method: 'POST', body: { kind: 'image', dataBase64 } });
+      syncMediaPreviews(res.state);
+      input.value = '';
+      toast('Gambar banner menu tersimpan!', 'ok');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  container.querySelector('#mmUploadAudBtn')?.addEventListener('click', async () => {
+    const input = container.querySelector('#mmAudFile');
+    if (!input.files?.length) return toast('Pilih file audio dulu.', 'error');
+    const btn = container.querySelector('#mmUploadAudBtn');
+    btn.disabled = true;
+    try {
+      const dataBase64 = await fileToBase64(input.files[0]);
+      const res = await apiRequest('/api/menu-media/upload', { method: 'POST', body: { kind: 'audio', dataBase64 } });
+      syncMediaPreviews(res.state);
+      input.value = '';
+      toast('Audio menu dikonversi ke Opus & tersimpan!', 'ok');
+    } catch (err) {
+      toast(err.message, 'error');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  container.querySelector('#mmDelImgBtn')?.addEventListener('click', async () => {
+    try {
+      const res = await apiRequest('/api/menu-media/image', { method: 'DELETE' });
+      syncMediaPreviews(res.state);
+      toast('Gambar menu dihapus.', 'ok');
+    } catch (err) { toast(err.message, 'error'); }
+  });
+
+  container.querySelector('#mmDelAudBtn')?.addEventListener('click', async () => {
+    try {
+      const res = await apiRequest('/api/menu-media/audio', { method: 'DELETE' });
+      syncMediaPreviews(res.state);
+      toast('Audio menu dihapus.', 'ok');
+    } catch (err) { toast(err.message, 'error'); }
   });
 }
