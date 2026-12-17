@@ -17,7 +17,7 @@ function applyLiveState(data) {
 
   let statusLabel = 'Belum terhubung';
   if (isConnected) statusLabel = 'Terhubung langsung';
-  else if (/connect|pair|qr|open/.test(rawStatus)) statusLabel = 'Sedang menyambung...';
+  else if (/^(connecting|pairing|qr|opening)$/.test(rawStatus)) statusLabel = 'Sedang menyambung...';
 
   if (dot) dot.className = `dot ${isConnected ? 'online' : 'offline'}`;
   if (liveHeroDot) liveHeroDot.className = `dot ${isConnected ? 'online' : 'offline'}`;
