@@ -2,6 +2,7 @@ import { parseIncomingMessage, createMediaDownloader } from './message-parser.js
 import { checkCommandPermission, isOwnerUser, resolveGroupRoles } from './permissions.js';
 import { handleCommandError } from './error-handler.js';
 import { parseInteractiveMenuSelection, buildCategorySubmenuText, sendInteractiveMainMenu } from './interactive-handler.js';
+import { shouldSuggestForTypo, buildTypoSuggestionMessage } from './command-suggester.js';
 import { handleSoundStickerMessage } from '../services/sound-sticker-service.js';
 import { getActiveGame, clearActiveGame } from './state-store.js';
 import { registry } from './command-handler.js';
@@ -71,6 +72,12 @@ export async function runDirectCommand({ sock, parsed, cmdName, rawArgs = '', so
   });
 
   if (!cmd) {
+    // Smart typo recommender + subtle .menu / .allmenu / website promo
+    if (shouldSuggestForTypo(cmdName, source === 'whatsapp' ? parsed.chatJid : '')) {
+      const { text, suggestions } = buildTypoSuggestionMessage(cmdName, registry, prefix);
+      await sendText(text);
+      return { executed: false, found: false, suggested: true, suggestions };
+    }
     return { executed: false, found: false };
   }
 

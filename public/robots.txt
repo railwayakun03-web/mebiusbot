@@ -2,7 +2,13 @@ User-agent: *
 Allow: /
 Allow: /favicon.ico
 Allow: /site.webmanifest
-Allow: /assets/
+Allow: /assets/favicon-48.png
+Allow: /assets/favicon-96.png
+Allow: /assets/logo-192.png
+Allow: /assets/logo-512.png
+Allow: /assets/apple-touch-icon.png
+Allow: /assets/og-mebius.png
+Disallow: /assets/hero-energy.svg
 Disallow: /dashboard
 Disallow: /api/
 Disallow: /connect

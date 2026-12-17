@@ -94,11 +94,20 @@ app.use(express.static(publicDir, {
     if (/\.(html|css|js|svg)$/i.test(filePath)) {
       res.setHeader('Cache-Control', 'no-cache, must-revalidate');
     }
+    if (/index\.html$/i.test(filePath)) {
+      res.setHeader('X-Robots-Tag', 'index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1');
+    } else if (/hero-energy\.svg$/i.test(filePath)) {
+      // Keep decorative SVG out of Google Images while preserving logo/favicon crawlability
+      res.setHeader('X-Robots-Tag', 'noindex');
+    } else if (/dashboard\.html$/i.test(filePath)) {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    }
   },
 }));
 
 app.get('/dashboard', (_req, res) => {
   res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
   res.sendFile(path.join(publicDir, 'dashboard.html'));
 });
 
