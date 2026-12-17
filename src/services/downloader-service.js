@@ -24,8 +24,35 @@ import {
   fetchFromCobaltResult,
 } from './cobalt-service.js';
 import { downloadWithYtDlp, isYtDlpAvailable } from './ytdlp-service.js';
+import { ensureWhatsAppPlayableMp4 } from '../utils/video-compat.js';
 
 export { downloadWithCobalt, downloadWithYtDlp, isYtDlpAvailable };
+
+function isVideoMime(mime = '') {
+  return String(mime || '').toLowerCase().startsWith('video/');
+}
+
+async function finalizeVideoIfNeeded(mediaObj) {
+  if (!mediaObj || !Buffer.isBuffer(mediaObj.buffer) || !isVideoMime(mediaObj.mime)) {
+    return mediaObj;
+  }
+  try {
+    const fixed = await ensureWhatsAppPlayableMp4(mediaObj.buffer);
+    return {
+      ...mediaObj,
+      buffer: fixed.buffer,
+      mime: 'video/mp4',
+      sizeBytes: fixed.sizeBytes,
+      seconds: fixed.seconds || mediaObj.duration || 0,
+      width: fixed.width || 0,
+      height: fixed.height || 0,
+      mp4Mode: fixed.mode,
+    };
+  } catch (err) {
+    // Return original buffer if FFmpeg transcoding unexpectedly fails (never crash valid download)
+    return mediaObj;
+  }
+}
 
 export function extractFirstUrl(text) {
   const m = String(text || '').match(/https?:\/\/[^\s<>'"]+/i);
@@ -49,7 +76,8 @@ export async function fetchMediaBufferChecked(mediaUrl, allowedMimePrefixes = ['
   if (!allowed) {
     throw new Error(`Format media tidak didukung atau akses dibatasi (${resolvedMime}).`);
   }
-  return { buffer, mime: resolvedMime, sizeBytes: buffer.length, finalUrl };
+  const base = { buffer, mime: resolvedMime, sizeBytes: buffer.length, finalUrl };
+  return isVideoMime(resolvedMime) ? finalizeVideoIfNeeded(base) : base;
 }
 
 export async function fetchFileBufferChecked(fileUrl) {
@@ -64,7 +92,8 @@ export async function fetchFileBufferChecked(fileUrl) {
   const buffer = await readBodyWithLimit(response, config.maxDownloadSizeMb * 1024 * 1024);
   const magicMime = detectMagicMime(buffer);
   const resolvedMime = magicMime || headerMime || 'application/octet-stream';
-  return { buffer, mime: resolvedMime, sizeBytes: buffer.length, finalUrl };
+  const base = { buffer, mime: resolvedMime, sizeBytes: buffer.length, finalUrl };
+  return isVideoMime(resolvedMime) ? finalizeVideoIfNeeded(base) : base;
 }
 
 async function tryYanzMultiResult(yResult, { audioOnly = false } = {}) {
@@ -160,7 +189,7 @@ export async function downloadTikTok(url) {
   }
   // 6. Built-in zero-config yt-dlp fallback (bundled directly in MEBIUS Docker image!)
   try {
-    return await downloadWithYtDlp(url, { audioOnly: false });
+    return await finalizeVideoIfNeeded(await downloadWithYtDlp(url, { audioOnly: false }));
   } catch { /* fall through */ }
   throw new Error('Semua provider TikTok gagal atau video bersifat privat/dibatasi.');
 }
@@ -503,7 +532,7 @@ export async function downloadPlatformViaProvider(platformName, domainRegex, url
   // Built-in zero-config yt-dlp engine (bundled inside MEBIUS Dockerfile — zero 2nd service needed!)
   try {
     const ytRes = await downloadWithYtDlp(url, { audioOnly: Boolean(options.audioOnly) });
-    if (ytRes?.buffer?.length) return ytRes;
+    if (ytRes?.buffer?.length) return finalizeVideoIfNeeded(ytRes);
   } catch { /* fall through cleanly to custom / honest message */ }
   const custom = providersRepo.getResolved('downloader_custom');
   if (custom && custom.enabled && custom.endpoint_url) {

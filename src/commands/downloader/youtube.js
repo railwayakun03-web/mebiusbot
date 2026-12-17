@@ -14,7 +14,13 @@ export default {
     const url = extractFirstUrl(ctx.rawArgs || ctx.quotedText);
     if (!url) throw validationError(`Masukkan URL YouTube.\nContoh: \`${ctx.prefix}youtube https://youtu.be/xxxx\``);
     const res = await downloadPlatformViaProvider('YouTube', /(youtube\.com|youtu\.be)/i, url);
-    await ctx.sendMedia({ video: res.buffer, mimetype: 'video/mp4', caption: `✅ YouTube Video (${res.provider}) • ${formatBytes(res.sizeBytes)}` });
+    await ctx.sendMedia({
+      video: res.buffer,
+      mimetype: 'video/mp4',
+      caption: `✅ YouTube Video (${res.provider}) • ${formatBytes(res.sizeBytes)}`,
+      ...(res.seconds ? { seconds: res.seconds } : {}),
+      ...(res.width && res.height ? { width: res.width, height: res.height } : {}),
+    });
     return { provider: res.provider, sizeBytes: res.sizeBytes };
   },
 };

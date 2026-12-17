@@ -17,7 +17,13 @@ export default {
     if (res.mime.startsWith('image/')) {
       await ctx.sendMedia({ image: res.buffer, caption: cap });
     } else {
-      await ctx.sendMedia({ video: res.buffer, mimetype: 'video/mp4', caption: cap });
+      await ctx.sendMedia({
+        video: res.buffer,
+        mimetype: 'video/mp4',
+        caption: cap,
+        ...(res.seconds ? { seconds: res.seconds } : {}),
+        ...(res.width && res.height ? { width: res.width, height: res.height } : {}),
+      });
     }
     return { provider: res.provider, sizeBytes: res.sizeBytes, mime: res.mime };
   },

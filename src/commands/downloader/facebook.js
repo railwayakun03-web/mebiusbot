@@ -18,6 +18,8 @@ export default {
       video: res.buffer,
       mimetype: 'video/mp4',
       caption: `✅ Facebook Video (${res.provider}) • ${formatBytes(res.sizeBytes)}${res.title ? `\n• Judul: ${res.title.slice(0, 120)}` : ''}`,
+      ...(res.seconds ? { seconds: res.seconds } : {}),
+      ...(res.width && res.height ? { width: res.width, height: res.height } : {}),
     });
     return { provider: res.provider, sizeBytes: res.sizeBytes };
   },

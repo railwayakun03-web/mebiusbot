@@ -14,7 +14,13 @@ export default {
     if (!url) throw validationError(`Masukkan URL Pinterest.\nContoh: \`${ctx.prefix}pinterest https://pin.it/xxxx\``);
     const res = await downloadPinterest(url);
     if (res.mime.startsWith('video/')) {
-      await ctx.sendMedia({ video: res.buffer, mimetype: 'video/mp4', caption: `✅ Pinterest Video • ${formatBytes(res.sizeBytes)}` });
+      await ctx.sendMedia({
+        video: res.buffer,
+        mimetype: 'video/mp4',
+        caption: `✅ Pinterest Video • ${formatBytes(res.sizeBytes)}`,
+        ...(res.seconds ? { seconds: res.seconds } : {}),
+        ...(res.width && res.height ? { width: res.width, height: res.height } : {}),
+      });
     } else {
       await ctx.sendMedia({ image: res.buffer, caption: `✅ Pinterest Image • ${formatBytes(res.sizeBytes)}` });
     }

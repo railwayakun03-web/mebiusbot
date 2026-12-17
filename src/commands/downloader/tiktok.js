@@ -25,7 +25,13 @@ export default {
         }
       }
     } else {
-      await ctx.sendMedia({ video: res.buffer, mimetype: 'video/mp4', caption });
+      await ctx.sendMedia({
+        video: res.buffer,
+        mimetype: 'video/mp4',
+        caption,
+        ...(res.seconds ? { seconds: res.seconds } : {}),
+        ...(res.width && res.height ? { width: res.width, height: res.height } : {}),
+      });
     }
     return { provider: res.provider, sizeBytes: res.sizeBytes, mime: res.mime };
   },
