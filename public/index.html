@@ -31,12 +31,12 @@
   <link rel="icon" type="image/png" sizes="48x48" href="/assets/favicon-48.png" />
   <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="/assets/logo-192.png" />
-  <link rel="icon" type="image/svg+xml" href="/assets/logo-mebius.svg?v=3.6" />
+  <link rel="icon" type="image/svg+xml" href="/assets/logo-mebius.svg?v=3.8" />
   <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png" />
   <link rel="manifest" href="/site.webmanifest" />
   <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
-  <link rel="stylesheet" href="/css/theme.css?v=3.6" />
-  <link rel="stylesheet" href="/css/liquid-glass.css?v=3.6" />
+  <link rel="stylesheet" href="/css/theme.css?v=3.8" />
+  <link rel="stylesheet" href="/css/liquid-glass.css?v=3.8" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -108,7 +108,7 @@
   <div class="lg-nav-wrap">
     <header class="lg-nav">
       <a href="/" class="lg-nav-brand">
-        <img src="/assets/logo-mebius.svg?v=3.6" width="34" height="34" alt="MEBIUS" />
+        <img src="/assets/logo-mebius.svg?v=3.8" width="34" height="34" alt="MEBIUS" />
         <div>
           <div class="lg-nav-brand-name">MEBIUS</div>
           <div class="lg-nav-brand-sub">mebiusbot.dpdns.org</div>
@@ -188,7 +188,7 @@
                     <div class="lg-iphone-sub">mebiusbot.dpdns.org</div>
                   </div>
                 </div>
-                <span class="lg-mini-pill">Aktif</span>
+                <span class="lg-mini-pill" id="mockBotStatus">Offline</span>
               </div>
 
               <div class="lg-mock-widget">
@@ -240,19 +240,22 @@
       <div class="container">
         <div class="lg-metrics-grid">
           <div class="glass lg-metric-card" data-reveal="up" data-delay="0">
+            <div class="lg-metric-k" style="display:flex;align-items:center;gap:6px;">
+              <span class="dot offline" id="liveCountDot" style="width:7px;height:7px;"></span>
+              Bot Aktif Real-Time
+            </div>
+            <div class="lg-metric-v" id="metaActiveBots">0 Bot</div>
+            <div class="lg-metric-s" id="metaActiveBotsSub">Memeriksa koneksi...</div>
+          </div>
+          <div class="glass lg-metric-card" data-reveal="up" data-delay="40">
             <div class="lg-metric-k">Total Perintah</div>
             <div class="lg-metric-v" id="metaCommands" data-count="121">121</div>
             <div class="lg-metric-s">Terbagi dalam 12 kategori</div>
           </div>
-          <div class="glass lg-metric-card" data-reveal="up" data-delay="40">
+          <div class="glass lg-metric-card" data-reveal="up" data-delay="80">
             <div class="lg-metric-k">Desain Pesan</div>
             <div class="lg-metric-v">30 + 6</div>
             <div class="lg-metric-s">Template &amp; gaya allmenu</div>
-          </div>
-          <div class="glass lg-metric-card" data-reveal="up" data-delay="80">
-            <div class="lg-metric-k">Media Menu</div>
-            <div class="lg-metric-v">Foto &amp; MP3</div>
-            <div class="lg-metric-s">Pasang banner + suara sendiri</div>
           </div>
           <div class="glass lg-metric-card" data-reveal="up" data-delay="120">
             <div class="lg-metric-k">Waktu Jalan</div>
@@ -449,7 +452,7 @@
     <div class="container">
       <div class="glass lg-footer-inner">
         <div class="flex-gap">
-          <img src="/assets/logo-mebius.svg?v=3.6" width="22" height="22" alt="MEBIUS" />
+          <img src="/assets/logo-mebius.svg?v=3.8" width="22" height="22" alt="MEBIUS" />
           <span><strong>MEBIUS</strong> &middot; <span id="footDomain">mebiusbot.dpdns.org</span></span>
         </div>
         <div>Dibuat oleh <strong>BimzOfficial</strong></div>
@@ -457,7 +460,7 @@
     </div>
   </footer>
 
-  <script type="module" src="/js/animations.js?v=3.6"></script>
-  <script type="module" src="/js/landing.js?v=3.6"></script>
+  <script type="module" src="/js/animations.js?v=3.8"></script>
+  <script type="module" src="/js/landing.js?v=3.8"></script>
 </body>
 </html>

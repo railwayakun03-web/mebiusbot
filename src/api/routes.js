@@ -52,6 +52,7 @@ export function createApiRouter({ scheduleRestart }) {
   // ---- PUBLIC MINIMAL HEALTH & INFO (NO SECRETS, NO FAKE STATS) ----
   router.get('/health', (_req, res) => {
     const wa = botManager.getPublicStatus();
+    const activeBots = wa.isConnected ? 1 : 0;
     res.json({
       ok: true,
       app: config.botName,
@@ -61,8 +62,45 @@ export function createApiRouter({ scheduleRestart }) {
       commandsCount: registry.commands.size,
       whatsappStatus: wa.status,
       isConnected: wa.isConnected,
+      activeBots,
+      totalSlots: 1,
       uptimeMs: wa.processUptimeMs,
       timestamp: new Date().toISOString(),
+    });
+  });
+
+  // Real-time public bot status stream (SSE) for pre-login dashboard counter
+  // Only emits non-sensitive live status counts (zero user/session/secret data).
+  router.get('/public/live', (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache, no-transform');
+    res.setHeader('Connection', 'keep-alive');
+    res.setHeader('X-Accel-Buffering', 'no');
+    res.flushHeaders?.();
+
+    const pushStatus = () => {
+      try {
+        const wa = botManager.getPublicStatus();
+        const payload = {
+          isConnected: Boolean(wa.isConnected),
+          activeBots: wa.isConnected ? 1 : 0,
+          totalSlots: 1,
+          whatsappStatus: wa.status || 'disconnected',
+          commandsCount: registry.commands.size,
+          uptimeMs: wa.processUptimeMs,
+          domain: config.domain,
+          timestamp: new Date().toISOString(),
+        };
+        res.write(`data: ${JSON.stringify(payload)}\n\n`);
+      } catch {
+        // ignore closed stream
+      }
+    };
+
+    pushStatus();
+    const timer = setInterval(pushStatus, 3000);
+    req.on('close', () => {
+      clearInterval(timer);
     });
   });
 

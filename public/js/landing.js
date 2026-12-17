@@ -1,32 +1,84 @@
-import { fmtDuration } from './api.js?v=3.6';
+import { fmtDuration } from './api.js?v=3.8';
 
-async function loadHealth() {
+function applyLiveState(data) {
+  const dot = document.getElementById('liveDot');
+  const txt = document.getElementById('liveBadgeText');
+  const activeCountEl = document.getElementById('metaActiveBots');
+  const activeSubEl = document.getElementById('metaActiveBotsSub');
+  const liveHeroDot = document.getElementById('liveCountDot');
+  const mockStatus = document.getElementById('mockBotStatus');
+  const cmd = document.getElementById('metaCommands');
+  const up = document.getElementById('metaUptime');
+  const foot = document.getElementById('footDomain');
+
+  const isConnected = Boolean(data.isConnected);
+  const activeBots = typeof data.activeBots === 'number' ? data.activeBots : (isConnected ? 1 : 0);
+  const rawStatus = String(data.whatsappStatus || (isConnected ? 'connected' : 'disconnected')).toLowerCase();
+
+  let statusLabel = 'Belum terhubung';
+  if (isConnected) statusLabel = 'Terhubung langsung';
+  else if (/connect|pair|qr|open/.test(rawStatus)) statusLabel = 'Sedang menyambung...';
+
+  if (dot) dot.className = `dot ${isConnected ? 'online' : 'offline'}`;
+  if (liveHeroDot) liveHeroDot.className = `dot ${isConnected ? 'online' : 'offline'}`;
+  if (txt) {
+    txt.textContent = isConnected
+      ? `${activeBots} BOT AKTIF · LIVE REAL-TIME`
+      : `0 BOT TERHUBUNG · ${rawStatus === 'connecting' ? 'MENYAMBUNG...' : 'STANDBY'}`;
+  }
+  if (activeCountEl) activeCountEl.textContent = `${activeBots} Bot`;
+  if (activeSubEl) activeSubEl.textContent = `${statusLabel} · update otomatis`;
+  if (mockStatus) {
+    mockStatus.textContent = isConnected ? 'Online' : 'Offline';
+    mockStatus.style.color = isConnected ? '#047857' : '#64748b';
+  }
+  if (cmd && data.commandsCount !== undefined) cmd.textContent = String(data.commandsCount);
+  if (up && data.uptimeMs !== undefined) up.textContent = fmtDuration(data.uptimeMs);
+  if (foot && data.domain) foot.textContent = data.domain;
+}
+
+async function loadHealthFallback() {
   try {
     const res = await fetch('/api/health', { cache: 'no-store' });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
-
-    const dot = document.getElementById('liveDot');
-    const txt = document.getElementById('liveBadgeText');
-    const cmd = document.getElementById('metaCommands');
-    const up = document.getElementById('metaUptime');
-    const foot = document.getElementById('footDomain');
-
-    if (dot) {
-      dot.className = `dot ${data.isConnected ? 'online' : 'offline'}`;
-    }
-    if (txt) {
-      txt.textContent = data.isConnected
-        ? 'BOT ONLINE · WHATSAPP TERHUBUNG'
-        : 'SERVER AKTIF · SIAP PAIRING MEBIUSBT';
-    }
-    if (cmd) cmd.textContent = String(data.commandsCount ?? 120);
-    if (up) up.textContent = fmtDuration(data.uptimeMs);
-    if (foot && data.domain) foot.textContent = data.domain;
+    applyLiveState(data);
   } catch {
     const txt = document.getElementById('liveBadgeText');
-    if (txt) txt.textContent = 'MODE PREVIEW · BACKEND BELUM TERHUBUNG';
+    const sub = document.getElementById('metaActiveBotsSub');
+    if (txt) txt.textContent = 'STATUS BELUM TERJANGKAU';
+    if (sub) sub.textContent = 'Mencoba menghubungkan ulang...';
   }
+}
+
+// Real-time Server-Sent Events stream with automatic polling fallback
+let fallbackTimer = null;
+function startLiveStream() {
+  if (!('EventSource' in window)) {
+    loadHealthFallback();
+    fallbackTimer = setInterval(loadHealthFallback, 5000);
+    return;
+  }
+  const es = new EventSource('/api/public/live');
+  es.onmessage = (ev) => {
+    try {
+      const data = JSON.parse(ev.data);
+      applyLiveState(data);
+    } catch { /* ignore malformed frame */ }
+  };
+  es.onerror = () => {
+    if (!fallbackTimer) {
+      loadHealthFallback();
+      fallbackTimer = setInterval(loadHealthFallback, 5000);
+    }
+  };
+  es.onopen = () => {
+    if (fallbackTimer) {
+      clearInterval(fallbackTimer);
+      fallbackTimer = null;
+    }
+  };
+  window.addEventListener('beforeunload', () => es.close(), { once: true });
 }
 
 // Interactive command category filter chips
@@ -44,5 +96,11 @@ filterChips.forEach((chip) => {
   });
 });
 
-loadHealth();
-setInterval(loadHealth, 30000);
+// Pause subtle background animation automatically when tab is hidden (saves GPU/battery)
+document.addEventListener('visibilitychange', () => {
+  document.body.classList.toggle('lg-paused', document.hidden);
+});
+
+// Initial instant paint + real-time live stream
+loadHealthFallback();
+startLiveStream();

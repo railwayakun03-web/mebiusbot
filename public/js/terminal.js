@@ -1,4 +1,4 @@
-import { apiRequest, escapeHtml, toast } from './api.js?v=3.6';
+import { apiRequest, escapeHtml, toast } from './api.js?v=3.8';
 
 const termState = {
   lines: [],

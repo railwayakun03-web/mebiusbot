@@ -1,5 +1,5 @@
-import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js?v=3.6';
-import { icon } from './icons.js?v=3.6';
+import { apiRequest, esc, fmtDuration, fmtBytes, toast, fileToDataUrl, setCsrfToken } from './api.js?v=3.8';
+import { icon } from './icons.js?v=3.8';
 
 const MENU_CATS = [
   { id: 'general', label: 'GENERAL' },
@@ -1225,32 +1225,23 @@ export function renderAbout(el) {
   el.innerHTML = `
     <div class="two-col">
       <div class="panel">
-        <div class="panel-head"><h3>Tentang MEBIUS</h3><span class="badge badge-red">v1.0.0</span></div>
-        <p><strong>MEBIUS</strong> adalah sistem otomasi WhatsApp &amp; panel kontrol real-time bertema <em>Ultraman Mebius Red &amp; White</em> yang dirancang oleh <strong>BimzOfficial</strong>.</p>
-        <table>
-          <tbody>
-            <tr><th>Domain Produksi</th><td class="mono">https://mebiusbot.dpdns.org</td></tr>
-            <tr><th>Nameservers</th><td class="mono">dns1.digitalplat.org<br/>dns2.digitalplat.org</td></tr>
-            <tr><th>Subnet Referensi</th><td class="mono">208.77.246.0/23 (IP publik VPS asli diisi saat deploy)</td></tr>
-            <tr><th>Target OS</th><td>Ubuntu 22.04 LTS</td></tr>
-            <tr><th>Stack</th><td>Node.js · Express · WhatsApp Engine · Socket.IO · SQLite · Sharp · FFmpeg · PM2 · Nginx</td></tr>
-            <tr><th>Identitas Browser</th><td>Ubuntu 22.04 / Chrome / MEBIUS</td></tr>
-            <tr><th>Pairing Request</th><td class="mono">MEBIUSBT</td></tr>
-          </tbody>
-        </table>
+        <div class="panel-head"><h3>Tentang MEBIUS</h3><span class="badge badge-red">Aktif</span></div>
+        <p style="line-height:1.7;color:#334155;">
+          <strong>MEBIUS</strong> adalah panel web untuk mengelola bot WhatsApp langsung dari browser HP maupun laptop. Semua pengaturan menu, gambar banner, audio, grup, downloader, sampai API disimpan rapi di satu tempat tanpa perlu ribet edit file secara manual.
+        </p>
+        <p style="line-height:1.7;color:#475569;margin-top:10px;">
+          Dibuat dan dikelola oleh <strong>BimzOfficial</strong>.
+        </p>
       </div>
       <div class="panel">
-        <div class="panel-head"><h3>Checklist Deployment Produksi</h3></div>
-        <ol style="font-size:0.88rem;line-height:1.8;padding-left:20px;margin:0;">
-          <li>Deploy di VPS Linux persisten (bukan serverless).</li>
-          <li>Jalankan <code>bash deploy/install-ubuntu22.sh</code>.</li>
-          <li>Atur DNS A record ke <strong>IPv4 VPS asli</strong> pada nameserver aktif.</li>
-          <li>Salin <code>.env.example</code> ke <code>.env</code> dan isi <code>OWNER_NUMBER</code> &amp; API key.</li>
-          <li>Jalankan <code>npm run migrate</code> &amp; <code>node scripts/create-admin.js</code>.</li>
-          <li>Jalankan via PM2: <code>pm2 start ecosystem.config.cjs && pm2 save</code>.</li>
-          <li>Aktifkan Nginx reverse proxy (<code>deploy/nginx-mebius.conf</code>) &amp; Let's Encrypt HTTPS.</li>
-          <li>Buka <code>https://mebiusbot.dpdns.org/dashboard</code>, masuk tab Connect, lalu pairing <code>MEBIUSBT</code>.</li>
-        </ol>
+        <div class="panel-head"><h3>Fitur Utama</h3></div>
+        <ul style="font-size:0.9rem;line-height:1.9;padding-left:20px;margin:0;color:#334155;">
+          <li>121 perintah siap pakai dalam 12 kategori.</li>
+          <li>Desain <code>.allmenu</code> dengan 6 gaya rapi serta gambar &amp; audio menu sendiri.</li>
+          <li>Downloader bawaan dengan konversi MP4 otomatis agar video lancar diputar di WhatsApp.</li>
+          <li>Pengaturan grup, auto-reply, log aktivitas, serta backup data dari panel.</li>
+          <li>Integrasi API key tersimpan terenkripsi.</li>
+        </ul>
       </div>
     </div>
   `;

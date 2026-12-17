@@ -1,5 +1,5 @@
-import { apiRequest, escapeHtml, toast } from './api.js?v=3.6';
-import { icon } from './icons.js?v=3.6';
+import { apiRequest, escapeHtml, toast } from './api.js?v=3.8';
+import { icon } from './icons.js?v=3.8';
 
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {

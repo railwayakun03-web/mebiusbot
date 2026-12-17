@@ -758,6 +758,9 @@ tr:last-child td { border-bottom: none; }
   gap: 14px;
   margin-bottom: 18px;
 }
+.panel {
+  contain: layout style;
+}
 .panel-header {
   display: flex;
   justify-content: space-between;
